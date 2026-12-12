@@ -131,42 +131,45 @@ class QuickshaReUITests: XCTestCase {
         add(attachment)
     }
 
-    func testQRCodeGenerationFromSafari() {
-        
-        let app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        app.launch()
-        
-        XCTContext.runActivity(named: "Go to about:blank page") { _ -> Void in
-            let urlBar = app.otherElements["CapsuleNavigationBar?isSelected=true"]
-            urlBar.tap()
-            let urlField = urlBar.textFields["URL"]
-            urlField.typeText("about:blank")
-            app.buttons["Go"].tap()
-        }
-        
-        XCTContext.runActivity(named: "Call Share menu") { _ -> Void in
-            let shareButton = app.buttons["ShareButton"]
+    func testQRCodeGenerationFromSafari() throws {
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        let url = try XCTUnwrap(URL(string: "https://example.com/?quickshare-test=\(UUID())"))
+        safari.open(url)
+
+        let shareButton = safari.buttons["ShareButton"]
+        if shareButton.isHittable {
             shareButton.tap()
+        } else {
+            let address = safari.textFields["TabBarItemTitle"]
+            XCTAssertTrue(address.waitForExistence(timeout: 10))
+            address.press(forDuration: 0.7)
+            let shareAction = safari.buttons.matching(
+                NSPredicate(format: "label IN %@", ["Share", "共有"])
+            ).firstMatch
+            XCTAssertTrue(shareAction.waitForExistence(timeout: 5))
+            shareAction.tap()
         }
-        
-        XCTContext.runActivity(named: "Open QuickshaRe") { _ -> Void in
-            let shareList = app.otherElements["ActivityListView"]
-            XCTAssert(shareList.waitForExistence(timeout: 2))
-            // For some reason it seems impossible to properly specify the correct QuickshaRe button by text, so I can only specify it by index and pray that it can work on CI
-            // Ref: https://gist.github.com/AvdLee/719b2de80d74fc503ca1c64a23706d93#gistcomment-3142859
-            let button = shareList.cells.allElementsBoundByIndex[2]
-            button.tap()
-        }
-        
-        XCTContext.runActivity(named: "Check label and image display") { _ -> Void in
-            let view = app.otherElements["Share View"]
-            let label = view.staticTexts["about:blank"]
-            let image = view.images["QR Image"]
-            XCTAssert(view.waitForExistence(timeout: 2))
-            XCTAssert(label.exists)
-            XCTAssert(image.exists)
-        }
-        
+
+        let shareAction = safari.descendants(matching: .any).matching(
+            NSPredicate(format: "label IN %@", ["QuickshaRe", "Share via QR"])
+        ).firstMatch
+        XCTAssertTrue(shareAction.waitForExistence(timeout: 5))
+        shareAction.tap()
+
+        let result = safari.staticTexts["Scan to share"]
+        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        XCTAssertTrue(safari.staticTexts[url.absoluteString].exists)
+        XCTAssertTrue(safari.images["QR Image"].exists)
+        attachScreenshot(named: "Safari share extension", of: safari)
+        safari.buttons["Close"].tap()
+        XCTAssertTrue(result.waitForNonExistence(timeout: 5))
+
+        let app = XCUIApplication()
+        app.launch()
+        openSaved(in: app)
+        let historyRow = app.descendants(matching: .any).matching(identifier: url.absoluteString).firstMatch
+        XCTAssertTrue(historyRow.waitForExistence(timeout: 5))
+        historyRow.tap()
+        XCTAssertTrue(app.staticTexts[url.absoluteString].waitForExistence(timeout: 5))
     }
-    
 }
