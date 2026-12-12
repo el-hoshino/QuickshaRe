@@ -27,6 +27,7 @@ let package = Package(
             name: "AppPackage",
             dependencies: [
             ],
+            resources: [.process("Resources")],
             swiftSettings: [
                 .swiftLanguageMode(.v6),
             ]

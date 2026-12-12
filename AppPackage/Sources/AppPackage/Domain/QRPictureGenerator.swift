@@ -19,26 +19,17 @@ public final class QRPictureGenerator {
 extension QRPictureGenerator: QRCodeGeneratorObject {
     
     public func qrPicture(for text: String) -> Picture {
-        
-        let ciGenerator = CIFilter.qrCodeGenerator()
-        let qrCode = ciGenerator.qrCodeImage(for: text, correctionLevel: "H")!
-        let output = context.createCGImage(qrCode, from: qrCode.extent)!
-        
-        return .init(cgImage: output)
-        
+        qrPictureIfAvailable(for: text)!
     }
-    
-}
 
-private extension CIQRCodeGenerator where Self: CIFilter {
-    
-    func qrCodeImage(for text: String, correctionLevel: String) -> CIImage? {
-        
-        self.correctionLevel = correctionLevel
-        self.message = text.data(using: .utf8)!
-        
-        return outputImage
-        
+    public func qrPictureIfAvailable(for text: String) -> Picture? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.correctionLevel = "H"
+        filter.message = Data(text.utf8)
+        guard let qrCode = filter.outputImage,
+              let output = context.createCGImage(qrCode, from: qrCode.extent) else {
+            return nil
+        }
+        return Picture(cgImage: output)
     }
-    
 }

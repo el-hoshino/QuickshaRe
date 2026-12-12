@@ -1,0 +1,135 @@
+import SwiftUI
+
+extension Color {
+    static var qrCanvas: Color { Color("QRCanvas", bundle: .module) }
+    static var qrPanel: Color { Color("QRPanel", bundle: .module) }
+}
+
+struct QRPayload: Hashable {
+    enum Kind: Hashable {
+        case url
+        case text
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .url: "URL"
+            case .text: "Text"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .url: "link"
+            case .text: "textformat"
+            }
+        }
+    }
+
+    let text: String
+    var kind: Kind { explicitKind ?? (url == nil ? .text : .url) }
+
+    private let explicitKind: Kind?
+    private var url: URL? {
+        guard text.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
+              let url = URL(string: text), let scheme = url.scheme else {
+            return nil
+        }
+        if ["http", "https"].contains(scheme.lowercased()), url.host == nil {
+            return nil
+        }
+        return url
+    }
+
+    init(_ text: String, kind: Kind? = nil) {
+        self.text = text
+        self.explicitKind = kind
+    }
+
+    var rowTitle: String {
+        if kind == .url, let url, let host = url.host {
+            let path = url.lastPathComponent
+            return path.isEmpty || path == "/" ? host : path
+        }
+        return text.split(whereSeparator: \.isNewline).first.map(String.init) ?? text
+    }
+
+    var rowSubtitle: String {
+        guard kind == .url, let url, let scheme = url.scheme, url.host != nil else {
+            let remaining = text.split(whereSeparator: \.isNewline).dropFirst()
+            return remaining.first.map(String.init) ?? text
+        }
+        return String(text.dropFirst(scheme.count + "://".count))
+    }
+}
+
+struct QRBrand: View {
+    var body: some View {
+        HStack(spacing: 9) {
+            Image("QRBrand", bundle: .module)
+                .accessibilityHidden(true)
+            Text("QuickshaRe")
+                .font(.headline)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct QRPayloadIcon: View {
+    let kind: QRPayload.Kind
+
+    var body: some View {
+        Image(systemName: kind.symbol)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Color.accentColor)
+            .frame(width: 42, height: 42)
+            .background(Color(uiColor: .tertiarySystemFill), in: .rect(cornerRadius: 12))
+            .accessibilityHidden(true)
+    }
+}
+
+struct QRPayloadCard: View {
+    let payload: QRPayload
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            QRPayloadIcon(kind: payload.kind)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(payload.kind.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text(verbatim: payload.text)
+                    .font(.subheadline)
+                    .textSelection(.enabled)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(14)
+        .background(Color.qrPanel, in: .rect(cornerRadius: 16))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(Color(uiColor: .separator).opacity(0.4))
+        }
+    }
+}
+
+struct QRScanCard: View {
+    let picture: Picture
+    var maximumWidth: CGFloat = 302
+    var quietZone: CGFloat = 32
+
+    var body: some View {
+        Image(uiImage: picture.uiImage)
+            .interpolation(.none)
+            .resizable()
+            .scaledToFit()
+            .padding(quietZone)
+            .frame(maxWidth: maximumWidth)
+            .background(.white, in: .rect(cornerRadius: 18))
+            .overlay {
+                RoundedRectangle(cornerRadius: 18)
+                    .strokeBorder(Color(uiColor: .separator).opacity(0.35))
+            }
+            .accessibilityLabel("QR code")
+            .accessibilityIdentifier("QR Image")
+    }
+}

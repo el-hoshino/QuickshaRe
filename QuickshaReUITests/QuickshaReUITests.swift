@@ -8,91 +8,67 @@
 
 import XCTest
 import CoreImage
+import UIKit
+import UniformTypeIdentifiers
 
 @MainActor
 class QuickshaReUITests: XCTestCase {
     
-    func testQRCodeGenerationFromMainApp() {
-        
+    func testQRCodeGenerationFromMainApp() throws {
         let app = XCUIApplication()
         app.launch()
-        
-        let inputTextField = app.textFields["Type here to input text"]
-        let generateButton = app.buttons["Generate"]
-        
-        XCTContext.runActivity(named: "Check initial screen") { activity -> Void in
-            
-            XCTAssert(inputTextField.exists)
-            XCTAssert(generateButton.exists)
-            
-            let screenshot = app.screenshot()
-            let attachment = XCTAttachment(screenshot: screenshot)
-            activity.add(attachment)
-            
-        }
-        
-        let testMessage = "Share any text via QR Code! \(UUID())"
-        
-        XCTContext.runActivity(named: "Check text input") { _ -> Void in
-            
-            inputTextField.tap()
-            inputTextField.typeText(testMessage)
-            // For some reason `generateButton.isHittable` becomes false which causes it unable to tap, so a little workaround for it.
-            generateButton.hitArea()
-            
-        }
-        
-        let label = app.staticTexts[testMessage]
-        
-        XCTContext.runActivity(named: "Check QR Code output") { activity -> Void in
-            
-            XCTAssert(label.waitForExistence(timeout: 2))
-            
-            let screenshot = app.screenshot()
-            let attachment = XCTAttachment(screenshot: screenshot)
-            activity.add(attachment)
-            
-            let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil)!
-            let features = detector.features(in: CIImage(image: screenshot.image)!) as! [CIQRCodeFeature] // swiftlint:disable:this force_cast
-            XCTAssertEqual(features[0].messageString, testMessage)
-            
-        }
 
-        XCTContext.runActivity(named: "Check saved history after relaunch") { _ in
-            app.terminate()
-            app.launch()
+        let input = app.textViews["qr-input"]
+        let generate = app.buttons["generate-qr"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertFalse(generate.isEnabled)
+        attachScreenshot(named: "Create", of: app)
 
-            let history = app.buttons["History"]
-            XCTAssertTrue(history.waitForExistence(timeout: 5))
-            history.tap()
-            XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 5))
-            XCTAssertTrue(app.staticTexts[testMessage].waitForExistence(timeout: 5))
-        }
-        
+        let message = "Share any text via QR Code!\nMeet at the east entrance."
+        input.tap()
+        input.typeText(message)
+        generate.tap()
+
+        XCTAssertTrue(app.staticTexts["Ready to scan"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[message].exists)
+        attachScreenshot(named: "QR result", of: app)
+
+        let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil))
+        let image = try XCTUnwrap(CIImage(image: app.screenshot().image))
+        let codes = detector.features(in: image).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+        XCTAssertTrue(codes.contains(message))
+
+        app.buttons["Back to input"].tap()
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertEqual(input.value as? String, message)
+
+        app.terminate()
+        app.launch()
+        openSaved(in: app)
+        XCTAssertTrue(app.staticTexts["Share any text via QR Code!"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "Saved history", of: app)
     }
-    
+
     func testFavoriteQRCanBeReopenedAfterRelaunch() {
         let app = XCUIApplication()
         app.launch()
 
         let message = "Favorite QR \(UUID())"
-        let input = app.textFields["Type here to input text"]
+        let input = app.textViews["qr-input"]
         XCTAssertTrue(input.waitForExistence(timeout: 5))
         input.tap()
-        input.typeText(message + "\n")
-        app.buttons["Generate"].tap()
+        input.typeText(message)
+        app.buttons["generate-qr"].tap()
 
         let add = app.buttons["Add to Favorites"]
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         add.tap()
-        XCTAssertTrue(app.buttons["Remove from Favorites"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Remove from Favorites"].exists)
 
         app.terminate()
         app.launch()
-
-        let favorites = app.buttons["Favorites"]
-        XCTAssertTrue(favorites.waitForExistence(timeout: 5))
-        favorites.tap()
+        openSaved(in: app)
+        app.buttons["Favorites"].tap()
 
         let row = app.staticTexts[message]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -105,10 +81,54 @@ class QuickshaReUITests: XCTestCase {
 
         app.terminate()
         app.launch()
-        XCTAssertTrue(favorites.waitForExistence(timeout: 5))
-        favorites.tap()
-        XCTAssertTrue(app.navigationBars["Favorites"].waitForExistence(timeout: 5))
+        openSaved(in: app)
+        app.buttons["Favorites"].tap()
         XCTAssertFalse(app.staticTexts[message].exists)
+    }
+
+    func testCanPasteURLOnlyClipboardItem() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let clipboard = UIPasteboard.general
+        let url = try XCTUnwrap(URL(string: "https://github.com/el-hoshino/QuickshaRe"))
+        clipboard.setItems(
+            [[UTType.url.identifier: url]],
+            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)]
+        )
+
+        let paste = app.buttons["Paste"]
+        XCTAssertTrue(paste.waitForExistence(timeout: 5))
+        XCTAssertTrue(paste.isEnabled)
+        paste.tap()
+
+        let input = app.textViews["qr-input"]
+        let predicate = NSPredicate(format: "value == %@", url.absoluteString)
+        let populated = XCTNSPredicateExpectation(predicate: predicate, object: input)
+        XCTAssertEqual(XCTWaiter.wait(for: [populated], timeout: 5), .completed)
+        XCTAssertTrue(app.buttons["generate-qr"].isEnabled)
+        app.buttons["generate-qr"].tap()
+        XCTAssertTrue(app.staticTexts["Ready to scan"].waitForExistence(timeout: 5))
+        let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil))
+        let screenshot = app.screenshot()
+        let image = try XCTUnwrap(CIImage(image: screenshot.image))
+        let codes = detector.features(in: image).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+        XCTAssertTrue(codes.contains(url.absoluteString))
+        attachScreenshot(named: "URL result", of: app)
+    }
+
+    private func openSaved(in app: XCUIApplication) {
+        let saved = app.buttons["Saved"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        saved.tap()
+        XCTAssertTrue(app.navigationBars["Saved"].waitForExistence(timeout: 5))
+    }
+
+    private func attachScreenshot(named name: String, of app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     func testQRCodeGenerationFromSafari() {
@@ -147,15 +167,6 @@ class QuickshaReUITests: XCTestCase {
             XCTAssert(image.exists)
         }
         
-    }
-    
-}
-
-private extension XCUIElement {
-    
-    func hitArea() {
-        let coordinate = coordinate(withNormalizedOffset: .zero)
-        coordinate.tap()
     }
     
 }

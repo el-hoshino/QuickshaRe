@@ -10,6 +10,13 @@ import Foundation
 
 public protocol QRCodeGeneratorObject: AnyObject {
     func qrPicture(for text: String) -> Picture
+    func qrPictureIfAvailable(for text: String) -> Picture?
+}
+
+public extension QRCodeGeneratorObject {
+    func qrPictureIfAvailable(for text: String) -> Picture? {
+        qrPicture(for: text)
+    }
 }
 
 import SwiftUI

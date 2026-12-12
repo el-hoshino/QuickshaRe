@@ -8,9 +8,8 @@
 import SwiftUI
 
 public struct AppRootView: View {
-    
     @State private var qrCodeGenerator: QRCodeGeneratorObject = QRPictureGenerator()
-    @Environment(\.scenePhase) var scenePhase: ScenePhase
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isHistoryAvailable) private var isHistoryAvailable
     @Environment(\.isFavoritesAvailable) private var isFavoritesAvailable
     @Environment(\.reloadHistories) private var reloadHistories
@@ -19,52 +18,39 @@ public struct AppRootView: View {
     public init() {}
 
     public var body: some View {
-        TextInputView()
-            .toolbar {
-                toolbarContent
-            }
+        tabs
             .environment(\.qrCodeGenerator, qrCodeGenerator)
             .onChange(of: scenePhase) { _, newValue in
                 if newValue == .active {
                     reloadHistories?()
-                }
-            }
-            .onChange(of: scenePhase) { _, newValue in
-                if newValue == .active {
                     reloadFavorites?()
                 }
             }
     }
 
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-
-        ToolbarItemGroup(placement: .bottomBar) {
-            Spacer()
-
-            if isFavoritesAvailable {
-                SheetLink {
-                    TextFavoritesView()
-                } label: {
-                    Label("Favorites", systemImage: "star")
-                        .labelStyle(.titleAndIcon)
+    @ViewBuilder private var tabs: some View {
+        if #available(iOS 18, *) {
+            TabView {
+                Tab("Create", systemImage: "qrcode") {
+                    TextInputView()
                 }
-                .buttonStyle(.borderless)
+                if isHistoryAvailable || isFavoritesAvailable {
+                    Tab("Saved", systemImage: "archivebox") {
+                        TextHistoryView(isSavedTab: true)
+                    }
+                }
             }
-
-            if isHistoryAvailable {
-                SheetLink {
-                    TextHistoryView()
-                } label: {
-                    Label("History", systemImage: "archivebox")
-                        .labelStyle(.titleAndIcon)
+        } else {
+            TabView {
+                TextInputView()
+                    .tabItem { Label("Create", systemImage: "qrcode") }
+                if isHistoryAvailable || isFavoritesAvailable {
+                    TextHistoryView(isSavedTab: true)
+                        .tabItem { Label("Saved", systemImage: "archivebox") }
                 }
-                .buttonStyle(.borderless)
             }
         }
-
     }
-
 }
 
 #Preview {

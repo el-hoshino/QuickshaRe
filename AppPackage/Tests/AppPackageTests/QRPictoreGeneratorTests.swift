@@ -28,4 +28,8 @@ class QRPictoreGeneratorTests: XCTestCase {
         XCTAssertEqual(features[0].messageString, message)
     }
     
+    func testPayloadBeyondQRCapacityReturnsNil() {
+        let generator = QRPictureGenerator()
+        XCTAssertNil(generator.qrPictureIfAvailable(for: String(repeating: "🗾", count: 1_000)))
+    }
 }
