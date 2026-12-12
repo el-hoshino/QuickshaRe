@@ -11,8 +11,6 @@ import AppPackage
 @main
 struct QuickshaReApp: App {
     var body: some Scene {
-        WindowGroup {
-            AppRootView()
-        }
+        AppRootScene()
     }
 }

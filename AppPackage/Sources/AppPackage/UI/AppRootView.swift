@@ -11,12 +11,8 @@ public struct AppRootView: View {
     
     @State private var qrCodeGenerator: QRCodeGeneratorObject = QRPictureGenerator()
     @State private var historyManager: HistoryManagerProtocol = HistoryManager()
-    @State private var favoriteManager: any FavoriteManagerProtocol = FavoriteManager(
-        userDefaults: .standard,
-        favoritesKey: "FavoriteQRContents"
-    )
-
     @Environment(\.scenePhase) var scenePhase: ScenePhase
+    @Environment(\.favoriteManager) private var favoriteManager
 
     public init() {}
 
@@ -27,7 +23,6 @@ public struct AppRootView: View {
             }
             .environment(\.qrCodeGenerator, qrCodeGenerator)
             .environment(\.historyManager, historyManager)
-            .environment(\.favoriteManager, favoriteManager)
             .onChange(of: scenePhase) { _, newValue in
                 if newValue == .active {
                     historyManager.reloadHistories()
@@ -35,7 +30,7 @@ public struct AppRootView: View {
             }
             .onChange(of: scenePhase) { _, newValue in
                 if newValue == .active {
-                    favoriteManager.reloadFavorites()
+                    favoriteManager?.reloadFavorites()
                 }
             }
     }
@@ -46,13 +41,15 @@ public struct AppRootView: View {
         ToolbarItemGroup(placement: .bottomBar) {
             Spacer()
 
-            SheetLink {
-                TextFavoritesView()
-            } label: {
-                Label("Favorites", systemImage: "star")
-                    .labelStyle(.titleAndIcon)
+            if favoriteManager != nil {
+                SheetLink {
+                    TextFavoritesView()
+                } label: {
+                    Label("Favorites", systemImage: "star")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderless)
             }
-            .buttonStyle(.borderless)
 
             SheetLink {
                 TextHistoryView()
@@ -68,5 +65,11 @@ public struct AppRootView: View {
 }
 
 #Preview {
+    @Previewable @State var favorites = FavoriteManager(
+        userDefaults: .standard,
+        favoritesKey: "FavoriteQRPreviewContents"
+    )
+
     AppRootView()
+        .environment(\.favoriteManager, favorites)
 }
