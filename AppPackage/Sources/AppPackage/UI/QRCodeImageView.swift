@@ -17,8 +17,17 @@ struct QRCodeImageView: View {
     var showsPayload = true
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: isInline ? 20 : 32) {
+        GeometryReader { geometry in
+            result(isShort: !isInline && geometry.size.height < 600)
+        }
+    }
+
+    private func result(isShort: Bool) -> some View {
+        let spacing: CGFloat = isInline || isShort ? 20 : 32
+        let cardWidth: CGFloat = isShort || !showsPayload ? 264 : 302
+
+        return ScrollView {
+            VStack(spacing: spacing) {
                 VStack(spacing: 6) {
                     Text("Ready to scan")
                         .font(.title.bold())
@@ -34,7 +43,7 @@ struct QRCodeImageView: View {
                 .accessibilityAddTraits(.isHeader)
 
                 if let resolvedPicture = picture ?? generator?.qrPictureIfAvailable(for: content) {
-                    QRScanCard(picture: resolvedPicture, maximumWidth: showsPayload ? 302 : 264)
+                    QRScanCard(picture: resolvedPicture, maximumWidth: cardWidth)
                 } else {
                     ContentUnavailableView(
                         "QR code unavailable",
@@ -49,7 +58,7 @@ struct QRCodeImageView: View {
             }
             .frame(maxWidth: 420)
             .padding(.horizontal, 24)
-            .padding(.vertical, isInline ? 16 : 24)
+            .padding(.vertical, isInline || isShort ? 16 : 24)
             .frame(maxWidth: .infinity)
         }
         .background(Color.qrCanvas)

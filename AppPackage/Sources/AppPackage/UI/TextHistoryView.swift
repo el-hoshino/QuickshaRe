@@ -19,6 +19,7 @@ public struct TextHistoryView: View {
     @Environment(\.deleteFavorite) private var deleteFavorite
     @State private var collection: Collection = .history
     @State private var selection: String?
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
     private let isSavedTab: Bool
     private var activeCollection: Collection {
@@ -37,7 +38,7 @@ public struct TextHistoryView: View {
     }
 
     public var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             VStack(spacing: 12) {
                 if isSavedTab, histories != nil, favorites != nil {
                     Picker("Saved collection", selection: $collection) {
