@@ -24,9 +24,7 @@ struct QRCodeImageView: View {
         }
         .onChange(of: content, initial: true) { _, newValue in
             if shouldAddContentToHistory {
-                Task {
-                    await addHistory?(newValue)
-                }
+                addHistory?(newValue)
             }
         }
     }

@@ -25,9 +25,7 @@ public struct AppRootView: View {
             .environment(\.historyManager, historyManager)
             .onChange(of: scenePhase) { _, newValue in
                 if newValue == .active {
-                    Task {
-                        await historyManager.reloadHistories()
-                    }
+                    historyManager.reloadHistories()
                 }
             }
     }

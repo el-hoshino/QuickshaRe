@@ -49,9 +49,7 @@ public struct TextHistoryView: View {
             }
             .swipeActions(edge: .trailing) {
                 Button(role: .destructive) {
-                    Task {
-                        await deleteHistory?(of: text)
-                    }
+                    deleteHistory?(of: text)
                 } label: {
                     Label("Delete", systemImage: "trash")
                 }
@@ -92,9 +90,7 @@ private final class PreviewManager: Sendable {
 private let manager: PreviewManager = .init()
 private func deleteHistoryAction(in manager: PreviewManager) -> DeleteHistoryAction {
     .preview(with: { history in
-        Task { @MainActor in
-            manager.histories.removeAll(where: { $0 == history })
-        }
+        manager.histories.removeAll(where: { $0 == history })
     })
 }
 private extension EnvironmentValues {

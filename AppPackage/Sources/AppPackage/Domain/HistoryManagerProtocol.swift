@@ -9,77 +9,80 @@ import Foundation
 import Observation
 
 // A history manager protocol
+@MainActor
 public protocol HistoryManagerProtocol: Sendable, Observable {
-    func reloadHistories() async
-    func addHistory(_ history: History) async
-    func deleteHistory(_ history: History) async
-    func deleteAllHistories() async
-    @MainActor
+    func reloadHistories()
+    func addHistory(_ history: History)
+    func deleteHistory(_ history: History)
+    func deleteAllHistories()
     func getHistories() -> [History]
 }
 
 public struct AddHistoryAction: Sendable {
-    private var execution: @Sendable (_ history: History) async -> Void
-    fileprivate init(execution: @Sendable @escaping (History) async -> Void) {
+    private var execution: @MainActor @Sendable (_ history: History) -> Void
+    fileprivate init(execution: @escaping @MainActor @Sendable (History) -> Void) {
         self.execution = execution
     }
-    public static func preview(with execution: @Sendable @escaping (History) async -> Void = { _ in }) -> Self {
+    public static func preview(with execution: @escaping @MainActor @Sendable (History) -> Void = { _ in }) -> Self {
         return self.init(execution: {
             print(#file, #line, #function)
-            await execution($0)
+            execution($0)
         })
     }
-    public func callAsFunction(_ history: History) async {
-        await execution(history)
+    @MainActor
+    public func callAsFunction(_ history: History) {
+        execution(history)
     }
 }
 
 public struct DeleteHistoryAction: Sendable {
-    private var execution: @Sendable (_ history: History) async -> Void
-    fileprivate init(execution: @Sendable @escaping (History) async -> Void) {
+    private var execution: @MainActor @Sendable (_ history: History) -> Void
+    fileprivate init(execution: @escaping @MainActor @Sendable (History) -> Void) {
         self.execution = execution
     }
-    public static func preview(with execution: @Sendable @escaping (History) async -> Void = { _ in }) -> Self {
+    public static func preview(with execution: @escaping @MainActor @Sendable (History) -> Void = { _ in }) -> Self {
         return self.init(execution: {
             print(#file, #line, #function)
-            await execution($0)
+            execution($0)
         })
     }
-    public func callAsFunction(of history: History) async {
-        await execution(history)
+    @MainActor
+    public func callAsFunction(of history: History) {
+        execution(history)
     }
 }
 
 public struct DeleteAllHistoriesAction: Sendable {
-    private var execution: @Sendable () async -> Void
-    fileprivate init(execution: @Sendable @escaping () async -> Void) {
+    private var execution: @MainActor @Sendable () -> Void
+    fileprivate init(execution: @escaping @MainActor @Sendable () -> Void) {
         self.execution = execution
     }
-    public static func preview(with execution: @Sendable @escaping () async -> Void = {}) -> Self {
+    public static func preview(with execution: @escaping @MainActor @Sendable () -> Void = {}) -> Self {
         return self.init(execution: {
             print(#file, #line, #function)
-            await execution()
+            execution()
         })
     }
-    public func callAsFunction() async {
-        await execution()
+    @MainActor
+    public func callAsFunction() {
+        execution()
     }
 }
 
 private extension HistoryManagerProtocol {
     var addHistoryAction: AddHistoryAction {
         .init(execution: { history in
-            await addHistory(history)
+            addHistory(history)
         })
     }
     var deleteHistoryAction: DeleteHistoryAction {
         .init(execution: { history in
-            await deleteHistory(history)
+            deleteHistory(history)
         })
     }
     var deleteAllHistoriesAction: DeleteAllHistoriesAction {
         .init(execution: {
-            await deleteAllHistories()
+            deleteAllHistories()
         })
     }
 }
@@ -91,13 +94,13 @@ public extension EnvironmentValues {
     @MainActor var histories: [History]? {
         historyManager?.getHistories()
     }
-    var addHistory: AddHistoryAction? {
+    @MainActor var addHistory: AddHistoryAction? {
         historyManager?.addHistoryAction
     }
-    var deleteHistory: DeleteHistoryAction? {
+    @MainActor var deleteHistory: DeleteHistoryAction? {
         historyManager?.deleteHistoryAction
     }
-    var deleteAllHistories: DeleteAllHistoriesAction? {
+    @MainActor var deleteAllHistories: DeleteAllHistoriesAction? {
         historyManager?.deleteAllHistoriesAction
     }
 }
