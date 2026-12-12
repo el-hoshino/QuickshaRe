@@ -17,6 +17,10 @@ struct QuickshaReApp: App {
     )
 
     var body: some Scene {
-        AppRootScene(historyManager: historyManager, favoriteManager: favoriteManager)
+        WindowGroup {
+            AppRootView()
+                .environment(\.historyManager, historyManager)
+                .environment(\.favoriteManager, favoriteManager)
+        }
     }
 }

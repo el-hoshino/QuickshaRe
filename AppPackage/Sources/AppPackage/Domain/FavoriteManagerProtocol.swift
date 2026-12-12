@@ -1,7 +1,7 @@
 import Observation
 
 @MainActor
-protocol FavoriteManagerProtocol: Sendable, Observable {
+public protocol FavoriteManagerProtocol: Sendable, Observable {
     func reloadFavorites()
     func getFavorites() -> [Favorite]
     func addFavorite(_ favorite: Favorite)
@@ -58,9 +58,11 @@ private extension FavoriteManagerProtocol {
 
 import SwiftUI
 
-extension EnvironmentValues {
+public extension EnvironmentValues {
     @Entry var favoriteManager: (any FavoriteManagerProtocol)?
+}
 
+extension EnvironmentValues {
     @MainActor var favorites: [Favorite]? {
         favoriteManager?.getFavorites()
     }

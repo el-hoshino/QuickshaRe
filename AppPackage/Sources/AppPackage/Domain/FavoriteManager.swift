@@ -21,21 +21,21 @@ public final class FavoriteManager: FavoriteManagerProtocol {
         self.favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
     }
 
-    func reloadFavorites() {
+    public func reloadFavorites() {
         favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
     }
 
-    func getFavorites() -> [Favorite] {
+    public func getFavorites() -> [Favorite] {
         favorites
     }
 
-    func addFavorite(_ favorite: Favorite) {
+    public func addFavorite(_ favorite: Favorite) {
         reloadFavorites()
         guard !favorites.contains(favorite) else { return }
         favorites.insert(favorite, at: 0)
     }
 
-    func deleteFavorite(_ favorite: Favorite) {
+    public func deleteFavorite(_ favorite: Favorite) {
         reloadFavorites()
         guard let index = favorites.firstIndex(of: favorite) else { return }
         favorites.remove(at: index)

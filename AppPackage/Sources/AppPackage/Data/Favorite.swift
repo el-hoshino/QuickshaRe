@@ -1,1 +1,1 @@
-typealias Favorite = String
+public typealias Favorite = String
