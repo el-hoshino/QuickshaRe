@@ -11,6 +11,10 @@ public struct AppRootView: View {
     
     @State private var qrCodeGenerator: QRCodeGeneratorObject = QRPictureGenerator()
     @State private var historyManager: HistoryManagerProtocol = HistoryManager()
+    @State private var favoriteManager: any FavoriteManagerProtocol = FavoriteManager(
+        userDefaults: .standard,
+        favoritesKey: "FavoriteQRContents"
+    )
 
     @Environment(\.scenePhase) var scenePhase: ScenePhase
 
@@ -23,9 +27,15 @@ public struct AppRootView: View {
             }
             .environment(\.qrCodeGenerator, qrCodeGenerator)
             .environment(\.historyManager, historyManager)
+            .environment(\.favoriteManager, favoriteManager)
             .onChange(of: scenePhase) { _, newValue in
                 if newValue == .active {
                     historyManager.reloadHistories()
+                }
+            }
+            .onChange(of: scenePhase) { _, newValue in
+                if newValue == .active {
+                    favoriteManager.reloadFavorites()
                 }
             }
     }
@@ -35,6 +45,14 @@ public struct AppRootView: View {
 
         ToolbarItemGroup(placement: .bottomBar) {
             Spacer()
+
+            SheetLink {
+                TextFavoritesView()
+            } label: {
+                Label("Favorites", systemImage: "star")
+                    .labelStyle(.titleAndIcon)
+            }
+            .buttonStyle(.borderless)
 
             SheetLink {
                 TextHistoryView()

@@ -1,0 +1,43 @@
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class FavoriteManager: FavoriteManagerProtocol {
+    private let userDefaults: UserDefaults
+    private let favoritesKey: String
+    private var favorites: [Favorite] {
+        didSet {
+            guard favorites != oldValue else { return }
+            let savedFavorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
+            guard favorites != savedFavorites else { return }
+            userDefaults.set(favorites, forKey: favoritesKey)
+        }
+    }
+
+    init(userDefaults: UserDefaults, favoritesKey: String) {
+        self.userDefaults = userDefaults
+        self.favoritesKey = favoritesKey
+        self.favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
+    }
+
+    func reloadFavorites() {
+        favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
+    }
+
+    func getFavorites() -> [Favorite] {
+        favorites
+    }
+
+    func addFavorite(_ favorite: Favorite) {
+        reloadFavorites()
+        guard !favorites.contains(favorite) else { return }
+        favorites.insert(favorite, at: 0)
+    }
+
+    func deleteFavorite(_ favorite: Favorite) {
+        reloadFavorites()
+        guard let index = favorites.firstIndex(of: favorite) else { return }
+        favorites.remove(at: index)
+    }
+}

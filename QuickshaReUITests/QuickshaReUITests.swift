@@ -60,6 +60,46 @@ class QuickshaReUITests: XCTestCase {
         
     }
     
+    func testFavoriteQRCanBeReopenedAfterRelaunch() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let message = "Favorite QR \(UUID())"
+        let input = app.textFields["Type here to input text"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        input.tap()
+        input.typeText(message + "\n")
+        app.buttons["Generate"].tap()
+
+        let add = app.buttons["Add to Favorites"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        XCTAssertTrue(app.buttons["Remove from Favorites"].waitForExistence(timeout: 5))
+
+        app.terminate()
+        app.launch()
+
+        let favorites = app.buttons["Favorites"]
+        XCTAssertTrue(favorites.waitForExistence(timeout: 5))
+        favorites.tap()
+
+        let row = app.staticTexts[message]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+
+        let remove = app.buttons["Remove from Favorites"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[message].exists)
+        remove.tap()
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(favorites.waitForExistence(timeout: 5))
+        favorites.tap()
+        XCTAssertTrue(app.navigationBars["Favorites"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts[message].exists)
+    }
+
     func testQRCodeGenerationFromSafari() {
         
         let app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
