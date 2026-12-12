@@ -3,7 +3,7 @@ import Observation
 
 @MainActor
 @Observable
-final class FavoriteManager: FavoriteManagerProtocol {
+public final class FavoriteManager: FavoriteManagerProtocol {
     private let userDefaults: UserDefaults
     private let favoritesKey: String
     private var favorites: [Favorite] {
@@ -15,7 +15,7 @@ final class FavoriteManager: FavoriteManagerProtocol {
         }
     }
 
-    init(userDefaults: UserDefaults, favoritesKey: String) {
+    public init(userDefaults: UserDefaults, favoritesKey: String) {
         self.userDefaults = userDefaults
         self.favoritesKey = favoritesKey
         self.favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []

@@ -31,7 +31,7 @@ class QuickshaReUITests: XCTestCase {
             
         }
         
-        let testMessage = "Share any text via QR Code!"
+        let testMessage = "Share any text via QR Code! \(UUID())"
         
         XCTContext.runActivity(named: "Check text input") { _ -> Void in
             
@@ -56,6 +56,17 @@ class QuickshaReUITests: XCTestCase {
             let features = detector.features(in: CIImage(image: screenshot.image)!) as! [CIQRCodeFeature] // swiftlint:disable:this force_cast
             XCTAssertEqual(features[0].messageString, testMessage)
             
+        }
+
+        XCTContext.runActivity(named: "Check saved history after relaunch") { _ in
+            app.terminate()
+            app.launch()
+
+            let history = app.buttons["History"]
+            XCTAssertTrue(history.waitForExistence(timeout: 5))
+            history.tap()
+            XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts[testMessage].waitForExistence(timeout: 5))
         }
         
     }

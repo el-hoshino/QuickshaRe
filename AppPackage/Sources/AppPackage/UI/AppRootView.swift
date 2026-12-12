@@ -10,8 +10,8 @@ import SwiftUI
 public struct AppRootView: View {
     
     @State private var qrCodeGenerator: QRCodeGeneratorObject = QRPictureGenerator()
-    @State private var historyManager: HistoryManagerProtocol = HistoryManager()
     @Environment(\.scenePhase) var scenePhase: ScenePhase
+    @Environment(\.historyManager) private var historyManager
     @Environment(\.favoriteManager) private var favoriteManager
 
     public init() {}
@@ -22,10 +22,9 @@ public struct AppRootView: View {
                 toolbarContent
             }
             .environment(\.qrCodeGenerator, qrCodeGenerator)
-            .environment(\.historyManager, historyManager)
             .onChange(of: scenePhase) { _, newValue in
                 if newValue == .active {
-                    historyManager.reloadHistories()
+                    historyManager?.reloadHistories()
                 }
             }
             .onChange(of: scenePhase) { _, newValue in
@@ -51,13 +50,15 @@ public struct AppRootView: View {
                 .buttonStyle(.borderless)
             }
 
-            SheetLink {
-                TextHistoryView()
-            } label: {
-                Label("History", systemImage: "archivebox")
-                    .labelStyle(.titleAndIcon)
+            if historyManager != nil {
+                SheetLink {
+                    TextHistoryView()
+                } label: {
+                    Label("History", systemImage: "archivebox")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderless)
             }
-            .buttonStyle(.borderless)
         }
 
     }
@@ -65,11 +66,10 @@ public struct AppRootView: View {
 }
 
 #Preview {
-    @Previewable @State var favorites = FavoriteManager(
-        userDefaults: .standard,
-        favoritesKey: "FavoriteQRPreviewContents"
-    )
-
     AppRootView()
-        .environment(\.favoriteManager, favorites)
+        .environment(\.historyManager, HistoryManager())
+        .environment(\.favoriteManager, FavoriteManager(
+            userDefaults: .standard,
+            favoritesKey: "FavoriteQRPreviewContents"
+        ))
 }

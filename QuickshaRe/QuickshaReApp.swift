@@ -10,7 +10,13 @@ import AppPackage
 
 @main
 struct QuickshaReApp: App {
+    @State private var historyManager = HistoryManager()
+    @State private var favoriteManager = FavoriteManager(
+        userDefaults: .standard,
+        favoritesKey: "FavoriteQRContents"
+    )
+
     var body: some Scene {
-        AppRootScene()
+        AppRootScene(historyManager: historyManager, favoriteManager: favoriteManager)
     }
 }
