@@ -10,9 +10,11 @@ import SwiftUI
 public struct AppRootView: View {
     
     @State private var qrCodeGenerator: QRCodeGeneratorObject = QRPictureGenerator()
-    @State private var historyManager: HistoryManagerProtocol = HistoryManager()
-
     @Environment(\.scenePhase) var scenePhase: ScenePhase
+    @Environment(\.isHistoryAvailable) private var isHistoryAvailable
+    @Environment(\.isFavoritesAvailable) private var isFavoritesAvailable
+    @Environment(\.reloadHistories) private var reloadHistories
+    @Environment(\.reloadFavorites) private var reloadFavorites
 
     public init() {}
 
@@ -22,12 +24,14 @@ public struct AppRootView: View {
                 toolbarContent
             }
             .environment(\.qrCodeGenerator, qrCodeGenerator)
-            .environment(\.historyManager, historyManager)
             .onChange(of: scenePhase) { _, newValue in
                 if newValue == .active {
-                    Task {
-                        await historyManager.reloadHistories()
-                    }
+                    reloadHistories?()
+                }
+            }
+            .onChange(of: scenePhase) { _, newValue in
+                if newValue == .active {
+                    reloadFavorites?()
                 }
             }
     }
@@ -38,13 +42,25 @@ public struct AppRootView: View {
         ToolbarItemGroup(placement: .bottomBar) {
             Spacer()
 
-            SheetLink {
-                TextHistoryView()
-            } label: {
-                Label("History", systemImage: "archivebox")
-                    .labelStyle(.titleAndIcon)
+            if isFavoritesAvailable {
+                SheetLink {
+                    TextFavoritesView()
+                } label: {
+                    Label("Favorites", systemImage: "star")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderless)
             }
-            .buttonStyle(.borderless)
+
+            if isHistoryAvailable {
+                SheetLink {
+                    TextHistoryView()
+                } label: {
+                    Label("History", systemImage: "archivebox")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderless)
+            }
         }
 
     }
@@ -53,4 +69,9 @@ public struct AppRootView: View {
 
 #Preview {
     AppRootView()
+        .environment(\._historyManager, HistoryManager())
+        .environment(\._favoriteManager, FavoriteManager(
+            userDefaults: .standard,
+            favoritesKey: "FavoriteQRPreviewContents"
+        ))
 }

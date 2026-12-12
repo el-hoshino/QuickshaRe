@@ -10,15 +10,15 @@ import Observation
 
 private let defaultSuiteName = "group.net.crazism.QuickshaRe"
 
+@MainActor
 @Observable
-public final class HistoryManager: Sendable {
-    
+public final class HistoryManager {
+
     private enum SaveDataVersion: Codable {
         // swiftlint:disable:next identifier_name
         case v1
     }
-    
-    @MainActor
+
     private let userDefaults: UserDefaults = .init(suiteName: defaultSuiteName) ?? { // swiftlint:disable:this optional_default_value
         assertionFailure("Failed to initialize UserDefaults with suite name \(defaultSuiteName)")
         return .standard
@@ -27,145 +27,60 @@ public final class HistoryManager: Sendable {
     private let defaultsHistoryKey = "HistoryManagerGenerationHistory"
     private let maxHistoryCount = 50
 
-    @MainActor
-    private var initializationFinished: Bool = false
-
-    @MainActor
-    private var histories: [History]? {
+    private var histories: [History] = [] {
         didSet {
-            assert(canSetHistories(against: oldValue))
-            saveHistoriesIfAvailable()
+            saveHistories()
         }
     }
 
-    @MainActor
-    private func canSetHistories(against oldValue: [History]?) -> Bool {
-        if oldValue == nil {
-            return !initializationFinished
-        } else {
-            return true
-        }
-    }
-
-    @MainActor
     public init() {
-        
-        // Load the history list from the user defaults.
-        guard let historyDataVersion: SaveDataVersion = userDefaults.loadCodable(forKey: defaultsVersionKey) else {
-            defer { initializationFinished = true }
-            self.histories = []
+        guard let version: SaveDataVersion = userDefaults.loadCodable(forKey: defaultsVersionKey) else {
             return
         }
-        
-        Task {
-            defer { initializationFinished = true }
-            await migrateSaveDataVersionIfNeeded(from: historyDataVersion)
-            await loadHistoriesFromUserDefaults()
+
+        switch version {
+        case .v1:
+            reloadHistories()
         }
     }
-    
-    private func migrateSaveDataVersionIfNeeded(from existVersion: SaveDataVersion) async {
-        // Currently only v1, so does nothing.
-        assert(existVersion == .v1)
-    }
-    
-    private func loadHistoriesFromUserDefaults() async {
-        await MainActor.run {
-            // swiftlint:disable:next optional_default_value
-            let array: [History]? = userDefaults.loadCodable(forKey: defaultsHistoryKey) ?? []
-            self.histories = array
-        }
-    }
-    
-    @MainActor
-    private func saveHistoriesIfAvailable() {
-        guard let histories else { return }
+
+    private func saveHistories() {
         userDefaults.saveCodable(SaveDataVersion.v1, forKey: defaultsVersionKey)
         userDefaults.saveCodable(histories, forKey: defaultsHistoryKey)
         userDefaults.synchronize()
-    }
-
-    @discardableResult
-    @MainActor
-    private func waitForHistories() async -> [History] {
-        while true {
-            if let histories {
-                return histories
-            }
-            await Task.yield()
-        }
     }
 
 }
 
 extension HistoryManager: HistoryManagerProtocol {
 
-    public func reloadHistories() async {
-        await loadHistoriesFromUserDefaults()
+    public func reloadHistories() {
+        // swiftlint:disable:next optional_default_value
+        histories = userDefaults.loadCodable(forKey: defaultsHistoryKey) ?? []
     }
 
-    public func addHistory(_ history: History) async {
-
-        await waitForHistories()
-
-        // If history already exist, remove it before adding it so it'll be listed at last.
-        await MainActor.run {
-            if let existHistoryIndex = histories?.firstIndex(of: history) {
-                histories?.remove(at: existHistoryIndex)
-            }
+    public func addHistory(_ history: History) {
+        var updatedHistories = histories.filter { $0 != history }
+        updatedHistories.append(history)
+        while updatedHistories.count >= maxHistoryCount {
+            updatedHistories.removeFirst()
         }
-
-        // Make sure there's no the same history before adding it.
-        await MainActor.run {
-            if let histories {
-                assert(!histories.contains(history))
-            }
-            histories?.append(history)
-        }
-        
-        // If the list is too long, remove the oldest history.
-        await MainActor.run { [self] in
-            // swiftlint:disable:next optional_default_value
-            while (histories?.count ?? 0) >= maxHistoryCount {
-                self.histories?.removeFirst()
-            }
-        }
+        histories = updatedHistories
     }
-    
-    public func deleteHistory(_ history: History) async {
-        
-        await waitForHistories()
 
-        // If the history is not in the list, do nothing.
-        await MainActor.run { [self] in
-            while let index = histories?.firstIndex(of: history) {
-                self.histories?.remove(at: index)
-            }
-        }
-        
+    public func deleteHistory(_ history: History) {
+        guard histories.contains(history) else { return }
+        histories.removeAll { $0 == history }
     }
-    
-    public func deleteAllHistories() async {
-        
-        await waitForHistories()
 
-        await MainActor.run {
-            histories?.removeAll()
-        }
-        
+    public func deleteAllHistories() {
+        histories.removeAll()
     }
-    
-    @MainActor
+
     public func getHistories() -> [History] {
-        
-        // Return the list in the order of the most recent history.
-        guard let histories else {
-            return []
-        }
-        return histories.reversed()
-        
+        histories.reversed()
     }
-    
+
 }
 
 private extension UserDefaults {

@@ -81,9 +81,7 @@ class ShareViewController: UIViewController {
         let image = generator.qrPicture(for: selectedItem.content)
         qrImageView.image = image.uiImage
 
-        Task {
-            await historyManager.addHistory(selectedItem.content)
-        }
+        historyManager.addHistory(selectedItem.content)
 
     }
     

@@ -12,6 +12,9 @@ struct QRCodeImageView: View {
     
     @Environment(\.qrCodeGenerator) var generator: QRCodeGeneratorObject?
     @Environment(\.addHistory) var addHistory: AddHistoryAction?
+    @Environment(\.favorites) private var favorites
+    @Environment(\.addFavorite) private var addFavorite
+    @Environment(\.deleteFavorite) private var deleteFavorite
     
     var content: String
     var shouldAddContentToHistory: Bool = true
@@ -22,11 +25,28 @@ struct QRCodeImageView: View {
             Text(content)
             Spacer()
         }
+        .toolbar {
+            if let favorites, let addFavorite, let deleteFavorite {
+                let isFavorite = favorites.contains(content)
+                let title: LocalizedStringKey = isFavorite ? "Remove from Favorites" : "Add to Favorites"
+
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        if isFavorite {
+                            deleteFavorite(of: content)
+                        } else {
+                            addFavorite(content)
+                        }
+                    } label: {
+                        Label(title, systemImage: isFavorite ? "star.fill" : "star")
+                            .labelStyle(.iconOnly)
+                    }
+                }
+            }
+        }
         .onChange(of: content, initial: true) { _, newValue in
             if shouldAddContentToHistory {
-                Task {
-                    await addHistory?(newValue)
-                }
+                addHistory?(newValue)
             }
         }
     }
