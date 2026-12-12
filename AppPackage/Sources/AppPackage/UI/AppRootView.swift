@@ -11,8 +11,10 @@ public struct AppRootView: View {
     
     @State private var qrCodeGenerator: QRCodeGeneratorObject = QRPictureGenerator()
     @Environment(\.scenePhase) var scenePhase: ScenePhase
-    @Environment(\.historyManager) private var historyManager
-    @Environment(\.favoriteManager) private var favoriteManager
+    @Environment(\.isHistoryAvailable) private var isHistoryAvailable
+    @Environment(\.isFavoritesAvailable) private var isFavoritesAvailable
+    @Environment(\.reloadHistories) private var reloadHistories
+    @Environment(\.reloadFavorites) private var reloadFavorites
 
     public init() {}
 
@@ -24,12 +26,12 @@ public struct AppRootView: View {
             .environment(\.qrCodeGenerator, qrCodeGenerator)
             .onChange(of: scenePhase) { _, newValue in
                 if newValue == .active {
-                    historyManager?.reloadHistories()
+                    reloadHistories?()
                 }
             }
             .onChange(of: scenePhase) { _, newValue in
                 if newValue == .active {
-                    favoriteManager?.reloadFavorites()
+                    reloadFavorites?()
                 }
             }
     }
@@ -40,7 +42,7 @@ public struct AppRootView: View {
         ToolbarItemGroup(placement: .bottomBar) {
             Spacer()
 
-            if favoriteManager != nil {
+            if isFavoritesAvailable {
                 SheetLink {
                     TextFavoritesView()
                 } label: {
@@ -50,7 +52,7 @@ public struct AppRootView: View {
                 .buttonStyle(.borderless)
             }
 
-            if historyManager != nil {
+            if isHistoryAvailable {
                 SheetLink {
                     TextHistoryView()
                 } label: {
@@ -67,8 +69,8 @@ public struct AppRootView: View {
 
 #Preview {
     AppRootView()
-        .environment(\.historyManager, HistoryManager())
-        .environment(\.favoriteManager, FavoriteManager(
+        .environment(\._historyManager, HistoryManager())
+        .environment(\._favoriteManager, FavoriteManager(
             userDefaults: .standard,
             favoritesKey: "FavoriteQRPreviewContents"
         ))

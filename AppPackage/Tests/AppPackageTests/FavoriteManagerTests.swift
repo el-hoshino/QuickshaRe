@@ -40,9 +40,14 @@ final class FavoriteManagerTests: XCTestCase {
         let key = "favorites"
         let manager = FavoriteManager(userDefaults: defaults, favoritesKey: key)
         manager.addFavorite("お気に入り")
+        var environment = EnvironmentValues()
+        XCTAssertFalse(environment.isFavoritesAvailable)
+        XCTAssertNil(environment.reloadFavorites)
+        environment._favoriteManager = manager
+        XCTAssertTrue(environment.isFavoritesAvailable)
 
         defaults.removeObject(forKey: key)
-        manager.reloadFavorites()
+        try XCTUnwrap(environment.reloadFavorites)()
 
         XCTAssertTrue(manager.getFavorites().isEmpty)
         XCTAssertNil(defaults.object(forKey: key))
@@ -55,9 +60,9 @@ final class FavoriteManagerTests: XCTestCase {
 
         let manager = FavoriteManager(userDefaults: defaults, favoritesKey: "favorites")
         var firstWindow = EnvironmentValues()
-        firstWindow.favoriteManager = manager
+        firstWindow._favoriteManager = manager
         var secondWindow = EnvironmentValues()
-        secondWindow.favoriteManager = manager
+        secondWindow._favoriteManager = manager
         let favorite = "https://example.com"
 
         let secondWindowChanged = expectation(description: "Adding a favorite invalidates the other window")

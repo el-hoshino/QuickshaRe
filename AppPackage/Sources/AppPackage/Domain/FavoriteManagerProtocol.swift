@@ -8,6 +8,19 @@ public protocol FavoriteManagerProtocol: Sendable, Observable {
     func deleteFavorite(_ favorite: Favorite)
 }
 
+struct ReloadFavoritesAction: Sendable {
+    private var execution: @MainActor @Sendable () -> Void
+
+    fileprivate init(execution: @escaping @MainActor @Sendable () -> Void) {
+        self.execution = execution
+    }
+
+    @MainActor
+    func callAsFunction() {
+        execution()
+    }
+}
+
 struct AddFavoriteAction: Sendable {
     private var execution: @MainActor @Sendable (Favorite) -> Void
 
@@ -43,6 +56,12 @@ struct DeleteFavoriteAction: Sendable {
 }
 
 private extension FavoriteManagerProtocol {
+    var reloadFavoritesAction: ReloadFavoritesAction {
+        .init(execution: {
+            reloadFavorites()
+        })
+    }
+
     var addFavoriteAction: AddFavoriteAction {
         .init(execution: { favorite in
             addFavorite(favorite)
@@ -59,19 +78,27 @@ private extension FavoriteManagerProtocol {
 import SwiftUI
 
 public extension EnvironmentValues {
-    @Entry var favoriteManager: (any FavoriteManagerProtocol)?
+    @Entry var _favoriteManager: (any FavoriteManagerProtocol)?
 }
 
 extension EnvironmentValues {
+    var isFavoritesAvailable: Bool {
+        _favoriteManager != nil
+    }
+
+    @MainActor var reloadFavorites: ReloadFavoritesAction? {
+        _favoriteManager?.reloadFavoritesAction
+    }
+
     @MainActor var favorites: [Favorite]? {
-        favoriteManager?.getFavorites()
+        _favoriteManager?.getFavorites()
     }
 
     @MainActor var addFavorite: AddFavoriteAction? {
-        favoriteManager?.addFavoriteAction
+        _favoriteManager?.addFavoriteAction
     }
 
     @MainActor var deleteFavorite: DeleteFavoriteAction? {
-        favoriteManager?.deleteFavoriteAction
+        _favoriteManager?.deleteFavoriteAction
     }
 }

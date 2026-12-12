@@ -18,6 +18,19 @@ public protocol HistoryManagerProtocol: Sendable, Observable {
     func getHistories() -> [History]
 }
 
+struct ReloadHistoriesAction: Sendable {
+    private var execution: @MainActor @Sendable () -> Void
+
+    fileprivate init(execution: @escaping @MainActor @Sendable () -> Void) {
+        self.execution = execution
+    }
+
+    @MainActor
+    func callAsFunction() {
+        execution()
+    }
+}
+
 public struct AddHistoryAction: Sendable {
     private var execution: @MainActor @Sendable (_ history: History) -> Void
     fileprivate init(execution: @escaping @MainActor @Sendable (History) -> Void) {
@@ -70,6 +83,12 @@ public struct DeleteAllHistoriesAction: Sendable {
 }
 
 private extension HistoryManagerProtocol {
+    var reloadHistoriesAction: ReloadHistoriesAction {
+        .init(execution: {
+            reloadHistories()
+        })
+    }
+
     var addHistoryAction: AddHistoryAction {
         .init(execution: { history in
             addHistory(history)
@@ -90,17 +109,27 @@ private extension HistoryManagerProtocol {
 import SwiftUI
 
 public extension EnvironmentValues {
-    @Entry var historyManager: HistoryManagerProtocol?
+    @Entry var _historyManager: HistoryManagerProtocol?
     @MainActor var histories: [History]? {
-        historyManager?.getHistories()
+        _historyManager?.getHistories()
     }
     @MainActor var addHistory: AddHistoryAction? {
-        historyManager?.addHistoryAction
+        _historyManager?.addHistoryAction
     }
     @MainActor var deleteHistory: DeleteHistoryAction? {
-        historyManager?.deleteHistoryAction
+        _historyManager?.deleteHistoryAction
     }
     @MainActor var deleteAllHistories: DeleteAllHistoriesAction? {
-        historyManager?.deleteAllHistoriesAction
+        _historyManager?.deleteAllHistoriesAction
+    }
+}
+
+extension EnvironmentValues {
+    var isHistoryAvailable: Bool {
+        _historyManager != nil
+    }
+
+    @MainActor var reloadHistories: ReloadHistoriesAction? {
+        _historyManager?.reloadHistoriesAction
     }
 }
