@@ -79,10 +79,8 @@ public struct TextInputView: View {
         GeometryReader { geometry in
             if #available(iOS 27.1, *),
                let division = geometry.reservedRegions(kind: .division, options: .includeInactive).first {
-                let isVertical = division.isActive
-                    ? division.frame.width > division.frame.height
-                    : geometry.size.height > geometry.size.width
-                if isVertical {
+                // The division keeps its axis when the keyboard reduces the available height.
+                if division.frame.width > division.frame.height {
                     ArrangementView {
                         preview(showsPayload: false)
                     } secondary: {

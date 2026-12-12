@@ -14,6 +14,20 @@ import UniformTypeIdentifiers
 @MainActor
 class QuickshaReUITests: XCTestCase {
     
+    func testDraftKeepsFocusWhenKeyboardAppears() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let input = app.textViews["qr-input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        input.tap()
+        input.typeText("First line")
+        input.typeText("\nSecond line")
+
+        XCTAssertEqual(input.value as? String, "First line\nSecond line")
+        XCTAssertTrue(app.buttons["generate-qr"].isEnabled)
+    }
+
     func testQRCodeGenerationFromMainApp() throws {
         let app = XCUIApplication()
         app.launch()
