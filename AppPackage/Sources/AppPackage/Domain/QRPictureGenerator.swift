@@ -20,11 +20,10 @@ public final class QRPictureGenerator: QRCodeGeneratorObject {
         let filter = CIFilter.qrCodeGenerator()
         filter.correctionLevel = "H"
         filter.message = Data(text.utf8)
-        if let qrCode = filter.outputImage,
-           let image = context.createCGImage(qrCode, from: qrCode.extent) {
-            return Picture(cgImage: image)
-        } else {
+        guard let qrCode = filter.outputImage,
+              let image = context.createCGImage(qrCode, from: qrCode.extent) else {
             return nil
         }
+        return Picture(cgImage: image)
     }
 }

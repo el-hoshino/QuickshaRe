@@ -27,12 +27,12 @@ public final class HistoryManager {
 
     /// Opens the history shared by the app and its share extension.
     public convenience init() {
-        if let defaults = UserDefaults(suiteName: defaultSuiteName) {
-            self.init(userDefaults: defaults)
-        } else {
+        guard let defaults = UserDefaults(suiteName: defaultSuiteName) else {
             assertionFailure("Failed to initialize UserDefaults with suite name \(defaultSuiteName)")
             self.init(userDefaults: .standard)
+            return
         }
+        self.init(userDefaults: defaults)
     }
 
     init(userDefaults: UserDefaults) {
@@ -42,11 +42,8 @@ public final class HistoryManager {
 
     private func storedHistories() -> [History] {
         let version: SaveDataVersion? = userDefaults.loadCodable(forKey: defaultsVersionKey)
-        if version == .v1, let saved: [History] = userDefaults.loadCodable(forKey: defaultsHistoryKey) {
-            return saved
-        } else {
-            return []
-        }
+        guard version == .v1 else { return [] }
+        return userDefaults.loadCodable(forKey: defaultsHistoryKey) ?? []
     }
 
     private func updateHistories(_ update: (inout [History]) -> Void) {
@@ -100,10 +97,7 @@ private extension UserDefaults {
     }
 
     func loadCodable<Element: Codable>(forKey key: String) -> Element? {
-        if let data = data(forKey: key) {
-            return try? JSONDecoder().decode(Element.self, from: data)
-        } else {
-            return nil
-        }
+        guard let data = data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(Element.self, from: data)
     }
 }

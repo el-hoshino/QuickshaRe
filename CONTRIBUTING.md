@@ -8,9 +8,28 @@ that explain each value’s role, use consistent terminology, and document what
 callers can expect. For example, `qrPicture(for: text)` returns `nil` when the
 text cannot be encoded.
 
-## Give alternative results equal weight
+## Control flow
 
-When several branches answer the same question, prefer a single
+### Use `guard` for early exits
+
+Use `guard ... else` when an error, a missing prerequisite or cancellation
+means the operation should stop. Handle the failure in the `else` block and
+keep the normal path at the outer indentation level.
+
+```swift
+import Foundation
+
+func sharedURL(from text: String) -> URL? {
+    guard let url = URL(string: text), url.scheme != nil, !url.isFileURL else {
+        return nil
+    }
+    return url
+}
+```
+
+### Give alternative results equal weight
+
+When several branches choose between equally valid outcomes, prefer a single
 `if` / `else if` / `else` chain. Keep the `return` statements at the same
 indentation level so readers can compare the outcomes directly.
 
@@ -26,10 +45,8 @@ func scanTitle(for text: String, picture: Picture?) -> String {
 }
 ```
 
-Avoid a series of independent `if` statements with early returns followed by
-a final, unindented `return` unless that makes the control flow clearer. For
-example, a `guard` that stops a cancelled task before it updates the UI makes
-the boundary between loading and committing the result explicit.
+Use separate `if` statements with early returns and a final, unindented
+`return` only when doing so makes the control flow clearer.
 
 ## SwiftUI dependencies
 

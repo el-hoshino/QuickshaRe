@@ -31,13 +31,13 @@ struct QRPayload: Hashable {
 
     private var explicitKind: Kind?
     private var url: URL? {
-        if text.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
-           let url = URL(string: text), let scheme = url.scheme {
-            let requiresHost = ["http", "https"].contains(scheme.lowercased())
-            return requiresHost && url.host == nil ? nil : url
-        } else {
+        guard text.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
+              let url = URL(string: text), let scheme = url.scheme else {
             return nil
         }
+        let requiresHost = ["http", "https"].contains(scheme.lowercased())
+        guard !requiresHost || url.host != nil else { return nil }
+        return url
     }
 
     /// Preserves the sender's declared kind, or infers it from the current text.
