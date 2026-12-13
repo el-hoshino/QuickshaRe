@@ -7,71 +7,43 @@
 
 import SwiftUI
 
+/// Presents Create and the available Saved collections.
 public struct AppRootView: View {
-    
-    @State private var qrCodeGenerator: QRCodeGeneratorObject = QRPictureGenerator()
+    @State private var qrCodeGenerator: QRPictureGenerator = .init()
     @Environment(\.scenePhase) var scenePhase: ScenePhase
-    @Environment(\.isHistoryAvailable) private var isHistoryAvailable
-    @Environment(\.isFavoritesAvailable) private var isFavoritesAvailable
-    @Environment(\.reloadHistories) private var reloadHistories
-    @Environment(\.reloadFavorites) private var reloadFavorites
+    @Environment(\.isHistoryAvailable) var isHistoryAvailable: Bool
+    @Environment(\.isFavoritesAvailable) var isFavoritesAvailable: Bool
+    @Environment(\.reloadHistories) var reloadHistories: ReloadHistoriesAction
+    @Environment(\.reloadFavorites) var reloadFavorites: ReloadFavoritesAction
 
+    /// Creates the tab hierarchy and supplies its QR generator.
     public init() {}
 
     public var body: some View {
-        TextInputView()
-            .toolbar {
-                toolbarContent
+        TabView {
+            Tab("Create", systemImage: "qrcode") {
+                TextInputView()
             }
-            .environment(\.qrCodeGenerator, qrCodeGenerator)
-            .onChange(of: scenePhase) { _, newValue in
-                if newValue == .active {
-                    reloadHistories?()
+            if isHistoryAvailable || isFavoritesAvailable {
+                Tab("Saved", systemImage: "archivebox") {
+                    SavedView()
                 }
-            }
-            .onChange(of: scenePhase) { _, newValue in
-                if newValue == .active {
-                    reloadFavorites?()
-                }
-            }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-
-        ToolbarItemGroup(placement: .bottomBar) {
-            Spacer()
-
-            if isFavoritesAvailable {
-                SheetLink {
-                    TextFavoritesView()
-                } label: {
-                    Label("Favorites", systemImage: "star")
-                        .labelStyle(.titleAndIcon)
-                }
-                .buttonStyle(.borderless)
-            }
-
-            if isHistoryAvailable {
-                SheetLink {
-                    TextHistoryView()
-                } label: {
-                    Label("History", systemImage: "archivebox")
-                        .labelStyle(.titleAndIcon)
-                }
-                .buttonStyle(.borderless)
             }
         }
-
+        .environment(\.qrCodeGenerator, qrCodeGenerator)
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            reloadHistories()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            reloadFavorites()
+        }
     }
-
 }
 
-#Preview {
+#if DEBUG
+#Preview(traits: .modifier(SavedCodesPreview())) {
     AppRootView()
-        .environment(\._historyManager, HistoryManager())
-        .environment(\._favoriteManager, FavoriteManager(
-            userDefaults: .standard,
-            favoritesKey: "FavoriteQRPreviewContents"
-        ))
 }
+#endif

@@ -2,91 +2,150 @@
 //  TextInputView.swift
 //  QuickshaRe
 //
-//  Created by 史 翔新 on 2020/01/09.
+//  Created by 史翔新 on 2020/01/09.
 //  Copyright © 2020 Crazism. All rights reserved.
 //
 
 import SwiftUI
 
+/// Edits a draft and presents its QR code next to the editor or on a separate screen.
 public struct TextInputView: View {
-    
-    @State private var inputText: String = ""
-    @State private var displayingQRCodeOfText: String?
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass: UserInterfaceSizeClass?
+    @Environment(\.qrCodeGenerator) var generator: (any QRCodeGeneratorObject)?
+    @Environment(\.addHistory) var addHistory: AddHistoryAction
+    @State private var result: GenerationResult?
+    @State private var presentsResult: Bool = false
+    @State private var isStacked: Bool = false
 
+    /// Creates an empty editor that uses the environment's QR generator.
     public init() {}
-    
+
     public var body: some View {
-        NavigationSplitView {
-            inputField
-        } detail: {
-            Text("Input text from navigation bar to generate QR code image 😘")
-        }
-    }
-    
-    private var inputField: some View {
-        HStack {
-            TextField(
-                "Type here to input text",
-                text: $inputText,
-                onCommit: { [self] in self.endEditing(from: self) }
-            )
-                .underline()
-
-            Button {
-                displayingQRCodeOfText = inputText
-            } label: {
-                Text("Generate")
-                    .padding(5)
-                    .border(color: .secondary, cornerRadius: 10, lineWidth: 1)
+        let showsPreview = horizontalSizeClass == .regular
+        NavigationStack {
+            CreationLayout(isStacked: isStacked) {
+                QRComposer(
+                    isInline: showsPreview,
+                    showsHeading: !showsPreview || !isStacked,
+                    onGenerate: generate
+                )
+                if showsPreview {
+                    QRPreview(result: result, showsPayload: !isStacked)
+                }
             }
-                .disabled(inputText.isEmpty)
+            .background(Color.qrCanvas)
+            .toolbar(showsPreview ? .automatic : .hidden, for: .navigationBar)
+            .navigationDestination(isPresented: showsPreview ? .constant(false) : $presentsResult) {
+                if let result {
+                    QRResultScreen(result: result)
+                }
+            }
         }
-        .padding(6)
-        .offset(y: -100)
-        .navigationBarTitle("Input")
-        .navigationDestination(item: $displayingQRCodeOfText) { text in
-            makeQRCodeImageView(for: text)
+        .onGeometryChange(for: Bool.self) { geometry in
+            // The display division stays fixed when the keyboard changes the available height.
+            guard #available(iOS 27.1, *),
+                  let division = geometry.reservedRegions(kind: .division, options: .includeInactive).first else {
+                return false
+            }
+            return division.frame.width > division.frame.height
+        } action: { stacked in
+            isStacked = stacked
         }
-    }
-    
-    private func endEditing(from source: Any?) {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: source, for: nil)
     }
 
-    private func makeQRCodeImageView(for text: String) -> some View {
-        QRCodeImageView(content: text)
-
+    private func generate(_ text: String) {
+        guard !text.isEmpty else { return }
+        let picture = generator?.qrPicture(for: text)
+        result = GenerationResult(text: text, picture: picture)
+        presentsResult = true
+        if picture != nil {
+            addHistory(text)
+        }
     }
-    
 }
 
-extension View {
-    
-    func underline() -> some View {
-        return VStack {
-            self
-            Divider()
-        }
-    }
-    
-    func border(color: Color, cornerRadius: CGFloat, lineWidth: CGFloat) -> some View {
-        
-        return overlay(
-            RoundedRectangle(cornerRadius: cornerRadius)
-            .stroke(color, lineWidth: lineWidth)
-        )
-        
-    }
-    
+private struct GenerationResult {
+    var text: String
+    var picture: Picture?
 }
 
-#if DEBUG
-@MainActor
-private let qrCodeGenerator = QRPictureGenerator()
+/// Keeps the editor in the same slot as the preview moves from its side to above it.
+private struct CreationLayout: Layout {
+    var isStacked: Bool
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let editor = subviews.first else { return }
+        guard subviews.count == 2 else {
+            editor.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+            return
+        }
+
+        let (input, preview) = isStacked
+            ? bounds.divided(atDistance: bounds.height / 2, from: .maxYEdge)
+            : bounds.divided(atDistance: bounds.width / 2, from: .minXEdge)
+        editor.place(at: input.origin, proposal: ProposedViewSize(input.size))
+        subviews[1].place(at: preview.origin, proposal: ProposedViewSize(preview.size))
+    }
+}
+
+private struct QRPreview: View {
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
+    var result: GenerationResult?
+    var showsPayload: Bool
+
+    var body: some View {
+        if let result {
+            QRCodeImageView(
+                content: result.text, picture: result.picture, isInline: true, showsPayload: showsPayload
+            )
+        } else {
+            ContentUnavailableView(
+                dynamicTypeSize.isAccessibilitySize ? "QR preview" : "Your QR code will appear here",
+                systemImage: "qrcode",
+                description: dynamicTypeSize.isAccessibilitySize ? nil : Text("Tap Generate QR code to preview it.")
+            )
+            .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? 548 : 344, maxHeight: 300)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+    }
+}
+
+private struct QRResultScreen: View {
+    @Environment(\.dismiss) var dismiss: DismissAction
+    var result: GenerationResult
+
+    var body: some View {
+        QRCodeImageView(content: result.text, picture: result.picture)
+            .navigationTitle("QR code")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.visible, for: .navigationBar)
+            .toolbar(.hidden, for: .tabBar)
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    dismiss()
+                } label: {
+                    Label("Back to input", systemImage: "arrow.backward")
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .controlSize(.large)
+                .buttonBorderShape(.capsule)
+                .buttonStyle(.bordered)
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 8)
+                .background(Color.qrCanvas)
+            }
+    }
+}
+
 #Preview {
-    NavigationView {
-        TextInputView()
-    }
-    .environment(\.qrCodeGenerator, qrCodeGenerator)
+    TextInputView()
+        .environment(\.qrCodeGenerator, QRPictureGenerator())
 }
-#endif

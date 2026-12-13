@@ -12,41 +12,12 @@ import ViewInspector
 
 @MainActor
 class TextInputViewTests: XCTestCase {
-    
-    func testTextInputView() throws {
-        
-        let view = TextInputView()
-        
-        let inputTextFieldText = try view
-            .inputTextField()
-            .labelView()
-            .text()
-            .string()
-        XCTAssertEqual(inputTextFieldText, "Type here to input text")
-        
-        let generateButtonText = try view
-            .generateButton()
-            .labelView()
-            .text()
-            .string()
-        XCTAssertEqual(generateButtonText, "Generate")
+    func testTextInputViewStartsWithEmptyMultilineEditor() throws {
+        let view = try TextInputView().inspect()
+        let input = try view.find(ViewType.TextEditor.self)
+        XCTAssertEqual(try input.input(), "")
 
+        let generate = try view.find(button: "Generate QR code")
+        XCTAssertTrue(generate.isDisabled())
     }
-    
-}
-
-extension TextInputView {
-    
-    func inputTextField() throws -> InspectableView<ViewType.TextField> {
-        
-        try inspect()
-            .find(ViewType.TextField.self)
-    }
-    
-    func generateButton() throws -> InspectableView<ViewType.Button> {
-
-        try inspect()
-            .find(button: "Generate")
-    }
-    
 }
