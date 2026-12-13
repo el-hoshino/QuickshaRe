@@ -20,77 +20,45 @@ private struct QRPasteContent: Transferable {
 
 /// Edits a draft and presents its QR code next to the editor or on a separate screen.
 public struct TextInputView: View {
-    private struct GenerationResult: Hashable {
-        // A new generation gets a new navigation identity, even for identical input.
-        private let id = UUID()
-        var text: String
-        var picture: Picture?
-
-        static func == (lhs: Self, rhs: Self) -> Bool {
-            lhs.id == rhs.id
-        }
-
-        func hash(into hasher: inout Hasher) {
-            hasher.combine(id)
-        }
-    }
-
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.qrCodeGenerator) private var generator
     @Environment(\.addHistory) private var addHistory
     @ScaledMetric(relativeTo: .largeTitle) private var headlineSize = 43.0
     @FocusState private var isEditing: Bool
     @State private var draft = ""
-    @State private var generationResult: GenerationResult?
-    @State private var compactPath: [GenerationResult] = []
+    @State private var result: GenerationResult?
+    @State private var presentsResult = false
+    @State private var isStacked = false
 
     /// Creates an empty editor that uses the environment's QR generator.
     public init() {}
 
     public var body: some View {
-        Group {
-            if horizontalSizeClass == .regular {
-                NavigationStack {
-                    expandedLayout
+        let showsPreview = horizontalSizeClass == .regular
+        NavigationStack {
+            CreationLayout(isStacked: isStacked) {
+                composer(inline: showsPreview, showsHeading: !showsPreview || !isStacked)
+                if showsPreview {
+                    QRPreview(result: result, showsPayload: !isStacked)
                 }
-            } else {
-                NavigationStack(path: $compactPath) {
-                    composer(inline: false)
-                        .toolbar(.hidden, for: .navigationBar)
-                        .navigationDestination(for: GenerationResult.self) { result in
-                            compactResult(result)
-                        }
+            }
+            .background(Color.qrCanvas)
+            .toolbar(showsPreview ? .automatic : .hidden, for: .navigationBar)
+            .navigationDestination(isPresented: showsPreview ? .constant(false) : $presentsResult) {
+                if let result {
+                    QRResultScreen(result: result)
                 }
             }
         }
-    }
-
-    private var expandedLayout: some View {
-        GeometryReader { geometry in
-            if #available(iOS 27.1, *),
-               let division = geometry.reservedRegions(kind: .division, options: .includeInactive).first {
-                // The division keeps its axis when the keyboard reduces the available height.
-                if division.frame.width > division.frame.height {
-                    ArrangementView {
-                        preview(showsPayload: false)
-                    } secondary: {
-                        composer(inline: true, showsHeading: false)
-                    }
-                    .arrangementViewStyle(.split)
-                } else {
-                    ArrangementView {
-                        composer(inline: true)
-                    } secondary: {
-                        preview()
-                    }
-                    .arrangementViewStyle(.split)
-                }
-            } else {
-                HStack(spacing: 0) {
-                    composer(inline: true)
-                    preview()
-                }
+        .onGeometryChange(for: Bool.self) { geometry in
+            // The display division stays fixed when the keyboard changes the available height.
+            guard #available(iOS 27.1, *),
+                  let division = geometry.reservedRegions(kind: .division, options: .includeInactive).first else {
+                return false
             }
+            return division.frame.width > division.frame.height
+        } action: { stacked in
+            isStacked = stacked
         }
     }
 
@@ -191,7 +159,7 @@ public struct TextInputView: View {
     }
 
     private var generateAction: some View {
-        Button(action: generate) {
+        Button(action: { generate(draft) }) {
             Text("Generate QR code")
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, minHeight: 36)
@@ -201,67 +169,96 @@ public struct TextInputView: View {
         .accessibilityIdentifier("generate-qr")
     }
 
-    private func generate() {
-        guard !draft.isEmpty else { return }
+    private func generate(_ text: String) {
+        guard !text.isEmpty else { return }
         isEditing = false
-        let result = GenerationResult(text: draft, picture: generator?.qrPicture(for: draft))
-        generationResult = result
-        if result.picture != nil {
-            addHistory?(result.text)
+        let picture = generator?.qrPicture(for: text)
+        result = GenerationResult(text: text, picture: picture)
+        presentsResult = true
+        if picture != nil {
+            addHistory?(text)
         }
-        compactPath = [result]
+    }
+}
+
+private struct GenerationResult {
+    var text: String
+    var picture: Picture?
+}
+
+/// Keeps the editor in the same slot as the preview moves from its side to above it.
+private struct CreationLayout: Layout {
+    var isStacked: Bool
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
     }
 
-    @ViewBuilder private func preview(showsPayload: Bool = true) -> some View {
-        if let result = generationResult {
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let editor = subviews.first else { return }
+        guard subviews.count == 2 else {
+            editor.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+            return
+        }
+
+        let (input, preview) = isStacked
+            ? bounds.divided(atDistance: bounds.height / 2, from: .maxYEdge)
+            : bounds.divided(atDistance: bounds.width / 2, from: .minXEdge)
+        editor.place(at: input.origin, proposal: ProposedViewSize(input.size))
+        subviews[1].place(at: preview.origin, proposal: ProposedViewSize(preview.size))
+    }
+}
+
+private struct QRPreview: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    var result: GenerationResult?
+    var showsPayload: Bool
+
+    var body: some View {
+        if let result {
             QRCodeImageView(
                 content: result.text, picture: result.picture, isInline: true, showsPayload: showsPayload
             )
         } else {
-            ScrollView {
-                ContentUnavailableView(
-                    "Your QR code will appear here",
-                    systemImage: "qrcode",
-                    description: Text("Tap Generate QR code to preview it.")
-                )
-                .frame(maxWidth: 344, minHeight: 300)
-                .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
-                .padding(24)
-                .frame(maxWidth: .infinity)
-            }
-            .background(Color.qrCanvas)
+            ContentUnavailableView(
+                dynamicTypeSize.isAccessibilitySize ? "QR preview" : "Your QR code will appear here",
+                systemImage: "qrcode",
+                description: dynamicTypeSize.isAccessibilitySize ? nil : Text("Tap Generate QR code to preview it.")
+            )
+            .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? 548 : 344, maxHeight: 300)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
     }
+}
 
-    private func compactResult(_ result: GenerationResult) -> some View {
+private struct QRResultScreen: View {
+    @Environment(\.dismiss) private var dismiss
+    var result: GenerationResult
+
+    var body: some View {
         QRCodeImageView(content: result.text, picture: result.picture)
             .navigationTitle("QR code")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.visible, for: .navigationBar)
             .toolbar(.hidden, for: .tabBar)
             .safeAreaInset(edge: .bottom) {
-                backToInput
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 8)
+                Button {
+                    dismiss()
+                } label: {
+                    Label("Back to input", systemImage: "arrow.backward")
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .controlSize(.large)
+                .buttonBorderShape(.capsule)
+                .buttonStyle(.bordered)
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 8)
+                .background(Color.qrCanvas)
             }
-    }
-
-    @ViewBuilder private var backToInput: some View {
-        let action = Button {
-            compactPath.removeAll()
-        } label: {
-            Label("Back to input", systemImage: "arrow.backward")
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity, minHeight: 36)
-        }
-        .controlSize(.large)
-        .buttonBorderShape(.capsule)
-
-        if #available(iOS 26, *) {
-            action.buttonStyle(.glass)
-        } else {
-            action.buttonStyle(.bordered)
-        }
     }
 }
 
