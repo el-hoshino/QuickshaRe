@@ -9,16 +9,21 @@
 import SwiftUI
 
 struct QRCodeImageView: View {
-    @Environment(\.qrCodeGenerator) private var generator
-
     let content: String
-    var picture: Picture?
+    let picture: Picture?
     var isInline = false
     var showsPayload = true
 
     var body: some View {
         GeometryReader { geometry in
             result(isShort: !isInline && geometry.size.height < 600)
+        }
+        .toolbar {
+            if picture != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    QRFavoriteButton(content: content)
+                }
+            }
         }
     }
 
@@ -28,28 +33,24 @@ struct QRCodeImageView: View {
 
         return ScrollView {
             VStack(spacing: spacing) {
-                VStack(spacing: 6) {
-                    Text("Ready to scan")
-                        .font(.title.bold())
-                    if isInline {
-                        Text("Use another device’s camera.")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("Point another device’s camera at the code.")
-                            .foregroundStyle(.secondary)
+                if let picture {
+                    VStack(spacing: 6) {
+                        Text("Ready to scan")
+                            .font(.title.bold())
+                        if isInline {
+                            Text("Use another device’s camera.")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text("Point another device’s camera at the code.")
+                                .foregroundStyle(.secondary)
+                        }
                     }
-                }
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
 
-                if let resolvedPicture = picture ?? generator?.qrPictureIfAvailable(for: content) {
-                    QRScanCard(picture: resolvedPicture, maximumWidth: cardWidth)
+                    QRScanCard(picture: picture, maximumWidth: cardWidth)
                 } else {
-                    ContentUnavailableView(
-                        "QR code unavailable",
-                        systemImage: "qrcode",
-                        description: Text("This content could not be encoded.")
-                    )
+                    QRCodeUnavailableView()
                 }
 
                 if showsPayload {
@@ -92,8 +93,8 @@ struct QRFavoriteButton: View {
 }
 
 #Preview {
+    let content = "https://github.com/el-hoshino/QuickshaRe"
     NavigationStack {
-        QRCodeImageView(content: "https://github.com/el-hoshino/QuickshaRe")
+        QRCodeImageView(content: content, picture: QRPictureGenerator().qrPicture(for: content))
     }
-    .environment(\.qrCodeGenerator, QRPictureGenerator())
 }

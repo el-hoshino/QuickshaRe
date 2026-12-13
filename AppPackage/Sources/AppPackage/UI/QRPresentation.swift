@@ -112,6 +112,17 @@ struct QRPayloadCard: View {
     }
 }
 
+struct QRCodeUnavailableView: View {
+    var body: some View {
+        ContentUnavailableView(
+            "QR code unavailable",
+            systemImage: "exclamationmark.triangle",
+            description: Text("Try a shorter link or less text.")
+        )
+        .frame(minHeight: 242)
+    }
+}
+
 struct QRScanCard: View {
     let picture: Picture
     var maximumWidth: CGFloat = 302

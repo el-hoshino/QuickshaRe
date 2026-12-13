@@ -28,6 +28,51 @@ class QuickshaReUITests: XCTestCase {
         XCTAssertTrue(app.buttons["generate-qr"].isEnabled)
     }
 
+    func testOversizedDraftShowsInlineErrorAndCanBeCorrected() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let input = app.textViews["qr-input"]
+        let generate = app.buttons["generate-qr"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+
+        func paste(_ text: String) {
+            UIPasteboard.general.setItems(
+                [[UTType.utf8PlainText.identifier: text]],
+                options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)]
+            )
+            app.buttons["Paste"].tap()
+            let populated = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: input)
+            XCTAssertEqual(XCTWaiter.wait(for: [populated], timeout: 5), .completed)
+        }
+
+        let title = "Long note \(UUID())"
+        let draft = title + "\n" + String(repeating: "Meet at the east entrance. ", count: 150)
+        paste(draft)
+        generate.tap()
+
+        let error = app.staticTexts["QR code unavailable"]
+        XCTAssertTrue(error.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(app.images["QR Image"].exists)
+        XCTAssertFalse(app.staticTexts["Ready to scan"].exists)
+        XCTAssertFalse(app.buttons["Add to Favorites"].exists)
+        attachScreenshot(named: "Oversized draft", of: app)
+
+        app.buttons["Back to input"].tap()
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertEqual(input.value as? String, draft)
+
+        openSaved(in: app)
+        XCTAssertFalse(app.staticTexts[title].exists)
+        app.buttons["Create"].tap()
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        paste("Short note")
+        generate.tap()
+        XCTAssertTrue(app.images["QR Image"].waitForExistence(timeout: 5))
+        XCTAssertFalse(error.exists)
+    }
+
     func testQRCodeGenerationFromMainApp() throws {
         let app = XCUIApplication()
         app.launch()

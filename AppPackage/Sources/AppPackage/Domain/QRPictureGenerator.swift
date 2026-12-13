@@ -18,11 +18,7 @@ public final class QRPictureGenerator {
 
 extension QRPictureGenerator: QRCodeGeneratorObject {
     
-    public func qrPicture(for text: String) -> Picture {
-        qrPictureIfAvailable(for: text)!
-    }
-
-    public func qrPictureIfAvailable(for text: String) -> Picture? {
+    public func qrPicture(for text: String) -> Picture? {
         let filter = CIFilter.qrCodeGenerator()
         filter.correctionLevel = "H"
         filter.message = Data(text.utf8)

@@ -52,7 +52,7 @@ class ShareViewController: UIViewController {
         let sharedContents = await SharedQRContent.read(from: inputs.flatMap { $0.attachments ?? [] })
         guard !Task.isCancelled else { return }
 
-        let pictures = sharedContents.map { generator.qrPictureIfAvailable(for: $0.value) }
+        let pictures = sharedContents.map { generator.qrPicture(for: $0.value) }
         let items = zip(sharedContents, pictures).map { content, picture in
             ShareQRCodeView.Item(content: content, picture: picture)
         }

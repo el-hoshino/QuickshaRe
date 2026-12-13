@@ -13,23 +13,21 @@ import CoreImage
 @MainActor
 class QRPictoreGeneratorTests: XCTestCase {
     
-    func testPictureGeneration() {
-        
+    func testPictureGeneration() throws {
         let message = "abc"
         let generator = QRPictureGenerator()
-        let picture = generator.qrPicture(for: message)
-        let generatedImageData = picture.uiImage.pngData()!
-        
-        let attachment = XCTAttachment(data: generatedImageData)
-        add(attachment)
-        
-        let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil)!
-        let features = detector.features(in: CIImage(image: picture.uiImage)!) as! [CIQRCodeFeature] // swiftlint:disable:this force_cast
-        XCTAssertEqual(features[0].messageString, message)
+        let picture = try XCTUnwrap(generator.qrPicture(for: message))
+        let image = picture.uiImage
+        add(XCTAttachment(image: image))
+
+        let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil))
+        let features = detector.features(in: try XCTUnwrap(CIImage(image: image)))
+        let code = try XCTUnwrap(features.first as? CIQRCodeFeature)
+        XCTAssertEqual(code.messageString, message)
     }
-    
+
     func testPayloadBeyondQRCapacityReturnsNil() {
         let generator = QRPictureGenerator()
-        XCTAssertNil(generator.qrPictureIfAvailable(for: String(repeating: "🗾", count: 1_000)))
+        XCTAssertNil(generator.qrPicture(for: String(repeating: "🗾", count: 1_000)))
     }
 }

@@ -19,10 +19,10 @@ struct QRPasteContent: Transferable {
 }
 
 public struct TextInputView: View {
-    private struct GeneratedCode: Hashable {
+    private struct GenerationResult: Hashable {
         private let id = UUID()
         let text: String
-        let picture: Picture
+        let picture: Picture?
 
         static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.id == rhs.id
@@ -39,9 +39,8 @@ public struct TextInputView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var headlineSize = 43.0
     @FocusState private var isEditing: Bool
     @State private var draft = ""
-    @State private var generatedCode: GeneratedCode?
-    @State private var compactPath: [GeneratedCode] = []
-    @State private var showsGenerationError = false
+    @State private var generationResult: GenerationResult?
+    @State private var compactPath: [GenerationResult] = []
 
     public init() {}
 
@@ -50,28 +49,16 @@ public struct TextInputView: View {
             if horizontalSizeClass == .regular {
                 NavigationStack {
                     expandedLayout
-                        .toolbar {
-                            ToolbarItem(placement: .primaryAction) {
-                                if let generatedCode {
-                                    QRFavoriteButton(content: generatedCode.text)
-                                }
-                            }
-                        }
                 }
             } else {
                 NavigationStack(path: $compactPath) {
                     composer(inline: false)
                         .toolbar(.hidden, for: .navigationBar)
-                        .navigationDestination(for: GeneratedCode.self) { code in
-                            compactResult(code)
+                        .navigationDestination(for: GenerationResult.self) { result in
+                            compactResult(result)
                         }
                 }
             }
-        }
-        .alert("Couldn’t generate a QR code", isPresented: $showsGenerationError) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Try a shorter link or less text.")
         }
     }
 
@@ -213,21 +200,19 @@ public struct TextInputView: View {
 
     private func generate() {
         guard !draft.isEmpty else { return }
-        guard let picture = generator?.qrPictureIfAvailable(for: draft) else {
-            showsGenerationError = true
-            return
-        }
         isEditing = false
-        let code = GeneratedCode(text: draft, picture: picture)
-        generatedCode = code
-        addHistory?(code.text)
-        compactPath = [code]
+        let result = GenerationResult(text: draft, picture: generator?.qrPicture(for: draft))
+        generationResult = result
+        if result.picture != nil {
+            addHistory?(result.text)
+        }
+        compactPath = [result]
     }
 
     @ViewBuilder private func preview(showsPayload: Bool = true) -> some View {
-        if let generatedCode {
+        if let result = generationResult {
             QRCodeImageView(
-                content: generatedCode.text, picture: generatedCode.picture, isInline: true, showsPayload: showsPayload
+                content: result.text, picture: result.picture, isInline: true, showsPayload: showsPayload
             )
         } else {
             ScrollView {
@@ -245,17 +230,12 @@ public struct TextInputView: View {
         }
     }
 
-    private func compactResult(_ code: GeneratedCode) -> some View {
-        QRCodeImageView(content: code.text, picture: code.picture)
+    private func compactResult(_ result: GenerationResult) -> some View {
+        QRCodeImageView(content: result.text, picture: result.picture)
             .navigationTitle("QR code")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.visible, for: .navigationBar)
             .toolbar(.hidden, for: .tabBar)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    QRFavoriteButton(content: code.text)
-                }
-            }
             .safeAreaInset(edge: .bottom) {
                 backToInput
                     .padding(.horizontal, 24)

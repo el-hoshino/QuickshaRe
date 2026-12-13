@@ -13,6 +13,7 @@ public struct TextHistoryView: View {
     }
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.qrCodeGenerator) private var generator
     @Environment(\.histories) private var histories
     @Environment(\.favorites) private var favorites
     @Environment(\.deleteHistory) private var deleteHistory
@@ -78,14 +79,13 @@ public struct TextHistoryView: View {
             .navigationTitle(isSavedTab ? "Saved" : "History")
         } detail: {
             if let selection {
-                QRCodeImageView(content: selection, isInline: horizontalSizeClass == .regular)
-                    .navigationTitle("QR code")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .primaryAction) {
-                            QRFavoriteButton(content: selection)
-                        }
-                    }
+                QRCodeImageView(
+                    content: selection,
+                    picture: generator?.qrPicture(for: selection),
+                    isInline: horizontalSizeClass == .regular
+                )
+                .navigationTitle("QR code")
+                .navigationBarTitleDisplayMode(.inline)
             } else {
                 ContentUnavailableView("Select a QR code", systemImage: "qrcode")
             }

@@ -71,18 +71,13 @@ public struct ShareQRCodeView: View {
                 .pickerStyle(.segmented)
             }
 
-            Text("Scan to share")
-                .font(.title2.bold())
-                .accessibilityAddTraits(.isHeader)
-
             if let picture = selected.picture {
+                Text("Scan to share")
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
                 QRScanCard(picture: picture, maximumWidth: 242)
             } else {
-                ContentUnavailableView(
-                    "QR code unavailable",
-                    systemImage: "qrcode",
-                    description: Text("This content could not be encoded.")
-                )
+                QRCodeUnavailableView()
             }
 
             QRPayloadCard(payload: selected.payload)
