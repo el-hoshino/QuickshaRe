@@ -31,11 +31,13 @@ public struct AppRootView: View {
             }
         }
         .environment(\.qrCodeGenerator, qrCodeGenerator)
-        .onChange(of: scenePhase) { _, newValue in
-            if newValue == .active {
-                reloadHistories?()
-                reloadFavorites?()
-            }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            reloadHistories?()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            reloadFavorites?()
         }
     }
 }
