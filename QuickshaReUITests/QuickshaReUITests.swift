@@ -35,6 +35,7 @@ class QuickshaReUITests: XCTestCase {
         let input = app.textViews["qr-input"]
         let generate = app.buttons["generate-qr"]
         XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertEqual(input.value as? String, "")
         XCTAssertFalse(generate.isEnabled)
         attachScreenshot(named: "Create", of: app)
 
