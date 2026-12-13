@@ -4,6 +4,29 @@ import XCTest
 
 @MainActor
 final class HistoryManagerTests: XCTestCase {
+    func testLoadingHistoryUsesTheStoredVersion() throws {
+        let suite = "HistoryManagerTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let versionKey = "HistoryManagerDefaultsVersion"
+        let manager = HistoryManager(userDefaults: defaults)
+        manager.addHistory("Saved with v1")
+        let version = try XCTUnwrap(defaults.data(forKey: versionKey))
+
+        defaults.removeObject(forKey: versionKey)
+        manager.reloadHistories()
+        XCTAssertTrue(manager.getHistories().isEmpty)
+
+        defaults.set(Data(#"{"unknown":{}}"#.utf8), forKey: versionKey)
+        manager.reloadHistories()
+        XCTAssertTrue(manager.getHistories().isEmpty)
+
+        defaults.set(version, forKey: versionKey)
+        manager.reloadHistories()
+        XCTAssertEqual(manager.getHistories(), ["Saved with v1"])
+    }
+
     func testRegeneratingEquivalentTextPersistsTheLatestUTF8() throws {
         let suite = "HistoryManagerTests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

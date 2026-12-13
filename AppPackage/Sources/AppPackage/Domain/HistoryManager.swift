@@ -41,9 +41,13 @@ public final class HistoryManager {
     }
 
     private func storedHistories() -> [History] {
-        let version: SaveDataVersion? = userDefaults.loadCodable(forKey: defaultsVersionKey)
-        guard version == .v1 else { return [] }
-        return userDefaults.loadCodable(forKey: defaultsHistoryKey) ?? []
+        guard let version: SaveDataVersion = userDefaults.loadCodable(forKey: defaultsVersionKey) else {
+            return []
+        }
+        switch version {
+        case .v1:
+            return userDefaults.loadCodable(forKey: defaultsHistoryKey) ?? []
+        }
     }
 
     private func updateHistories(_ update: (inout [History]) -> Void) {
