@@ -14,6 +14,30 @@ struct QRComposer: View {
     @State private var hasLimitedHeight: Bool = false
     @FocusState private var isEditing: Bool
 
+    private var verticalPadding: CGFloat {
+        if usesCompactControls {
+            return 0
+        } else if verticalSizeClass == .compact {
+            return 8
+        } else {
+            return 16
+        }
+    }
+
+    private var usesCompactControls: Bool {
+        dynamicTypeSize.isAccessibilitySize && (verticalSizeClass == .compact || hasLimitedHeight)
+    }
+
+    private var editorHeight: CGFloat {
+        if !isInline {
+            return 162
+        } else if showsHeading {
+            return 125
+        } else {
+            return 82
+        }
+    }
+
     var body: some View {
         let isShort = verticalSizeClass == .compact
         let minimumHeight = lineHeight + (usesCompactControls ? 22 : 38)
@@ -58,30 +82,6 @@ struct QRComposer: View {
             geometry.size.height < 460
         } action: { limited in
             hasLimitedHeight = limited
-        }
-    }
-
-    private var verticalPadding: CGFloat {
-        if usesCompactControls {
-            return 0
-        } else if verticalSizeClass == .compact {
-            return 8
-        } else {
-            return 16
-        }
-    }
-
-    private var usesCompactControls: Bool {
-        dynamicTypeSize.isAccessibilitySize && (verticalSizeClass == .compact || hasLimitedHeight)
-    }
-
-    private var editorHeight: CGFloat {
-        if !isInline {
-            return 162
-        } else if showsHeading {
-            return 125
-        } else {
-            return 82
         }
     }
 }
@@ -163,6 +163,18 @@ private struct DraftHeader: View {
     @FocusState.Binding var isEditing: Bool
     var showsTitle: Bool
 
+    private var dismissKeyboardButton: some View {
+        Button {
+            isEditing = false
+        } label: {
+            Label("Dismiss keyboard", systemImage: "keyboard.chevron.compact.down")
+                .labelStyle(.iconOnly)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
+        }
+        .accessibilityIdentifier("dismiss-keyboard")
+    }
+
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
@@ -186,18 +198,6 @@ private struct DraftHeader: View {
                 }
             }
         }
-    }
-
-    private var dismissKeyboardButton: some View {
-        Button {
-            isEditing = false
-        } label: {
-            Label("Dismiss keyboard", systemImage: "keyboard.chevron.compact.down")
-                .labelStyle(.iconOnly)
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(.rect)
-        }
-        .accessibilityIdentifier("dismiss-keyboard")
     }
 }
 

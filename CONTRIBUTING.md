@@ -77,6 +77,10 @@ Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee
 Write an explicit type for every property, including properties with default
 values and property wrappers. Local variables can use type inference.
 
+Declare stored and computed properties before a SwiftUI view’s `body` by
+default. This puts the definitions of layout decisions and helper views
+above the code that uses them.
+
 In a SwiftUI view, give `@Environment` properties their explicit value type
 and use internal access by default. In previews and tests, supply alternate
 values with `.environment(\.dynamicTypeSize, .accessibility1)`.

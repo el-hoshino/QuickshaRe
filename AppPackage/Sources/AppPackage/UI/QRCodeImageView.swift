@@ -18,6 +18,31 @@ struct QRCodeImageView: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
     @State private var availableSize: CGSize = .init(width: 0, height: CGFloat.infinity)
 
+    private var isShort: Bool {
+        availableSize.height < 390
+    }
+
+    private var sideBySide: Bool {
+        // Reserve space for the source text beside the QR card, including its icon and margins.
+        !isInline && isShort && availableSize.width >= 520
+    }
+
+    private var showsHeading: Bool {
+        !isShort || (sideBySide && !dynamicTypeSize.isAccessibilitySize && availableSize.height >= 220)
+    }
+
+    private var cardWidth: CGFloat {
+        if isShort {
+            let verticalPadding: CGFloat = 32
+            let headingAndSpacing: CGFloat = showsHeading ? 40 : 0
+            return min(264, max(112, availableSize.height - verticalPadding - headingAndSpacing))
+        } else if !showsPayload || (!isInline && availableSize.height < 600) {
+            return 264
+        } else {
+            return 302
+        }
+    }
+
     var body: some View {
         let compact = isInline || availableSize.height < 600
         let spacing: CGFloat = compact ? 20 : 32
@@ -62,37 +87,16 @@ struct QRCodeImageView: View {
             }
         }
     }
-
-    private var isShort: Bool {
-        availableSize.height < 390
-    }
-
-    private var sideBySide: Bool {
-        // Reserve space for the source text beside the QR card, including its icon and margins.
-        !isInline && isShort && availableSize.width >= 520
-    }
-
-    private var showsHeading: Bool {
-        !isShort || (sideBySide && !dynamicTypeSize.isAccessibilitySize && availableSize.height >= 220)
-    }
-
-    private var cardWidth: CGFloat {
-        if isShort {
-            let verticalPadding: CGFloat = 32
-            let headingAndSpacing: CGFloat = showsHeading ? 40 : 0
-            return min(264, max(112, availableSize.height - verticalPadding - headingAndSpacing))
-        } else if !showsPayload || (!isInline && availableSize.height < 600) {
-            return 264
-        } else {
-            return 302
-        }
-    }
 }
 
 private struct ScanHeading: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
     var isInline: Bool
     var isShort: Bool
+
+    private var instructions: LocalizedStringKey {
+        isInline ? "Use another device’s camera." : "Point another device’s camera at the code."
+    }
 
     var body: some View {
         let compact = isShort || dynamicTypeSize.isAccessibilitySize
@@ -106,10 +110,6 @@ private struct ScanHeading: View {
         }
         .multilineTextAlignment(.center)
         .accessibilityAddTraits(.isHeader)
-    }
-
-    private var instructions: LocalizedStringKey {
-        isInline ? "Use another device’s camera." : "Point another device’s camera at the code."
     }
 }
 
