@@ -15,9 +15,44 @@ struct QRCodeImageView: View {
     var isInline = false
     var showsPayload = true
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var availableSize = CGSize(width: 0, height: CGFloat.infinity)
+
     var body: some View {
-        GeometryReader { geometry in
-            result(isShort: !isInline && geometry.size.height < 600)
+        let compact = isInline || availableSize.height < 600
+        let spacing: CGFloat = compact ? 20 : 32
+        let layout = sideBySide
+            ? AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
+            : AnyLayout(VStackLayout(spacing: spacing))
+
+        ScrollView {
+            VStack(spacing: sideBySide ? 12 : spacing) {
+                if picture != nil && showsHeading {
+                    ScanHeading(isInline: isInline, isShort: sideBySide)
+                }
+
+                layout {
+                    if let picture {
+                        QRScanCard(picture: picture, maximumWidth: cardWidth, quietZone: isShort ? 22 : 32)
+                            .layoutPriority(1)
+                    } else {
+                        QRCodeUnavailableView()
+                    }
+                    if showsPayload {
+                        QRPayloadCard(payload: QRPayload(content))
+                    }
+                }
+            }
+            .frame(maxWidth: sideBySide ? 620 : 420)
+            .padding(.horizontal, 24)
+            .padding(.vertical, compact ? 16 : 24)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.qrCanvas)
+        .onGeometryChange(for: CGSize.self) { geometry in
+            geometry.size
+        } action: { size in
+            availableSize = size
         }
         .toolbar {
             if picture != nil {
@@ -28,42 +63,53 @@ struct QRCodeImageView: View {
         }
     }
 
-    private func result(isShort: Bool) -> some View {
-        let spacing: CGFloat = isInline || isShort ? 20 : 32
-        let cardWidth: CGFloat = isShort || !showsPayload ? 264 : 302
+    private var isShort: Bool {
+        availableSize.height < 390
+    }
 
-        return ScrollView {
-            VStack(spacing: spacing) {
-                if let picture {
-                    VStack(spacing: 6) {
-                        Text("Ready to scan")
-                            .font(.title.bold())
-                        if isInline {
-                            Text("Use another device’s camera.")
-                                .foregroundStyle(.secondary)
-                        } else {
-                            Text("Point another device’s camera at the code.")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
+    private var sideBySide: Bool {
+        // Reserve space for the source text beside the QR card, including its icon and margins.
+        !isInline && isShort && availableSize.width >= 520
+    }
 
-                    QRScanCard(picture: picture, maximumWidth: cardWidth)
-                } else {
-                    QRCodeUnavailableView()
-                }
+    private var showsHeading: Bool {
+        !isShort || (sideBySide && !dynamicTypeSize.isAccessibilitySize && availableSize.height >= 220)
+    }
 
-                if showsPayload {
-                    QRPayloadCard(payload: QRPayload(content))
-                }
-            }
-            .frame(maxWidth: 420)
-            .padding(.horizontal, 24)
-            .padding(.vertical, isInline || isShort ? 16 : 24)
-            .frame(maxWidth: .infinity)
+    private var cardWidth: CGFloat {
+        if isShort {
+            let verticalPadding: CGFloat = 32
+            let headingAndSpacing: CGFloat = showsHeading ? 40 : 0
+            return min(264, max(112, availableSize.height - verticalPadding - headingAndSpacing))
+        } else if !showsPayload || (!isInline && availableSize.height < 600) {
+            return 264
+        } else {
+            return 302
         }
-        .background(Color.qrCanvas)
+    }
+}
+
+private struct ScanHeading: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    var isInline: Bool
+    var isShort: Bool
+
+    var body: some View {
+        let compact = isShort || dynamicTypeSize.isAccessibilitySize
+        VStack(spacing: 6) {
+            Text("Ready to scan")
+                .font(compact ? .title3.bold() : .title.bold())
+            if !compact {
+                Text(instructions)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var instructions: LocalizedStringKey {
+        isInline ? "Use another device’s camera." : "Point another device’s camera at the code."
     }
 }
 

@@ -86,7 +86,8 @@ struct QRPayloadIcon: View {
         Image(systemName: kind.symbol)
             .font(.body.weight(.semibold))
             .foregroundStyle(Color.accentColor)
-            .frame(width: 42, height: 42)
+            .padding(7)
+            .frame(minWidth: 42, minHeight: 42)
             .background(Color(uiColor: .tertiarySystemFill), in: .rect(cornerRadius: 12))
             .accessibilityHidden(true)
     }

@@ -73,6 +73,69 @@ class QuickshaReUITests: XCTestCase {
         XCTAssertFalse(error.exists)
     }
 
+    func testLargeTextResultKeepsTheSourceReadable() {
+        let app = XCUIApplication()
+        let contentSize = UIContentSizeCategory.accessibilityExtraExtraExtraLarge
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize.rawValue]
+        app.launch()
+        let input = app.textViews["qr-input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        let message = "Hello"
+        input.tap()
+        input.typeText(message)
+        app.buttons["generate-qr"].tap()
+
+        let code = app.images["QR Image"]
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
+        if input.exists && input.isHittable {
+            XCTAssertEqual(input.value as? String, message)
+        } else {
+            let back = app.buttons["Back to input"]
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            let source = app.staticTexts[message]
+            XCTAssertTrue(source.waitForExistence(timeout: 5))
+            XCTAssertGreaterThan(source.frame.width, source.frame.height, "The short source should fit on one line.")
+            if !source.isHittable || source.frame.maxY > back.frame.minY {
+                code.swipeUp()
+            }
+            XCTAssertTrue(source.isHittable)
+            XCTAssertLessThanOrEqual(source.frame.maxY, back.frame.minY)
+        }
+    }
+
+    func testLandscapeResultKeepsTheCodeClearOfTheBackButton() throws {
+        let device = XCUIDevice.shared
+        let previousOrientation = device.orientation
+        device.orientation = .landscapeLeft
+        defer { device.orientation = previousOrientation == .unknown ? .portrait : previousOrientation }
+
+        let app = XCUIApplication()
+        app.launch()
+        let input = app.textViews["qr-input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        let message = "https://github.com/el-hoshino/QuickshaRe"
+        input.tap()
+        input.typeText(message)
+        app.buttons["generate-qr"].tap()
+
+        let code = app.images["QR Image"]
+        let back = app.buttons["Back to input"]
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        if input.exists && input.isHittable {
+            XCTAssertFalse(code.frame.intersects(input.frame))
+        } else {
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            XCTAssertLessThanOrEqual(code.frame.maxY, back.frame.minY)
+        }
+        let screenshot = XCUIScreen.main.screenshot()
+        let image = try XCTUnwrap(CIImage(image: screenshot.image))
+        let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil))
+        let values = detector.features(in: image).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+        XCTAssertTrue(values.contains(message))
+        attachScreenshot(screenshot, named: "Landscape result")
+    }
+
     func testQRCodeGenerationFromMainApp() throws {
         let app = XCUIApplication()
         app.launch()
@@ -200,7 +263,11 @@ class QuickshaReUITests: XCTestCase {
     }
 
     private func attachScreenshot(named name: String, of app: XCUIApplication) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachScreenshot(app.screenshot(), named: name)
+    }
+
+    private func attachScreenshot(_ screenshot: XCUIScreenshot, named name: String) {
+        let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
