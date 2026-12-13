@@ -26,7 +26,7 @@ public struct AppRootView: View {
             }
             if isHistoryAvailable || isFavoritesAvailable {
                 Tab("Saved", systemImage: "archivebox") {
-                    TextHistoryView(isSavedTab: true)
+                    SavedView()
                 }
             }
         }

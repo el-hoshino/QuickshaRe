@@ -109,6 +109,21 @@ class QuickshaReUITests: XCTestCase {
         attachScreenshot(named: "Saved history", of: app)
     }
 
+    func testEmptyFavoritesCanSwitchBackToHistory() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-FavoriteQRContents", "()"]
+        app.launch()
+        openSaved(in: app)
+
+        app.buttons["Favorites"].tap()
+        let viewHistory = app.buttons["View History"]
+        XCTAssertTrue(viewHistory.waitForExistence(timeout: 5))
+        viewHistory.tap()
+
+        XCTAssertTrue(app.buttons["History"].isSelected)
+        XCTAssertFalse(viewHistory.exists)
+    }
+
     func testFavoriteQRCanBeReopenedAfterRelaunch() {
         let app = XCUIApplication()
         app.launch()
