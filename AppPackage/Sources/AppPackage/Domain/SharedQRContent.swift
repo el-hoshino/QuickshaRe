@@ -1,10 +1,14 @@
 import Foundation
 import UniformTypeIdentifiers
 
+/// A URL or text supplied to the share extension.
 public enum SharedQRContent: Hashable, Sendable {
+    /// A URL that does not refer to a local file.
     case url(URL)
+    /// The sender's plain text, including any line breaks.
     case text(String)
 
+    /// The string to encode and display.
     public var value: String {
         switch self {
         case .url(let url): url.absoluteString
@@ -12,6 +16,7 @@ public enum SharedQRContent: Hashable, Sendable {
         }
     }
 
+    /// Reads distinct representations in provider order, grouping URLs before text.
     @MainActor
     public static func read(from providers: [NSItemProvider]) async -> [Self] {
         var urls: [Self] = []
@@ -45,40 +50,48 @@ public enum SharedQRContent: Hashable, Sendable {
         }
         let string = data.flatMap { decode($0, as: type) }
 
-        if isURL {
-            if let string, let url = URL(string: string), url.scheme != nil, !url.isFileURL {
-                return .url(url)
-            }
-
-            // NSURL item providers can return a binary property list for public.url.
+        if isURL, let string, let content = Self(url: URL(string: string)) {
+            return content
+        } else if isURL {
+            // An NSURL registered with NSItemProvider(object:) can supply a binary
+            // property list for public.url. Let Foundation read the URL in that case.
             let url: URL? = await withCheckedContinuation { continuation in
                 _ = provider.loadObject(ofClass: URL.self) { url, _ in
                     continuation.resume(returning: url)
                 }
             }
-            guard let url, url.scheme != nil, !url.isFileURL else { return nil }
-            return .url(url)
+            return Self(url: url)
+        } else if let string, !string.isEmpty {
+            return .text(string)
+        } else {
+            return nil
         }
+    }
 
-        guard let string, !string.isEmpty else { return nil }
-        return .text(string)
+    private init?(url: URL?) {
+        guard let url, url.scheme != nil, !url.isFileURL else { return nil }
+        self = .url(url)
     }
 
     private static func decode(_ data: Data, as type: UTType) -> String? {
-        // Older item providers can deliver an archived NSString for a text or URL type.
+        // If the sender uses NSItemProvider(item:typeIdentifier:) with an NSString,
+        // loadDataRepresentation can return a keyed archive even for plain text or a URL.
         if data.starts(with: "bplist00".utf8),
            let archive = try? NSKeyedUnarchiver(forReadingFrom: data) {
             defer { archive.finishDecoding() }
             return archive.decodeObject(of: NSString.self, forKey: NSKeyedArchiveRootObjectKey) as String?
-        }
-
-        if type.conforms(to: .utf16ExternalPlainText) || type.conforms(to: .utf16PlainText) {
+        } else if type.conforms(to: .utf16ExternalPlainText) || type.conforms(to: .utf16PlainText) {
+            let encoding: String.Encoding
             if data.starts(with: [0xFE, 0xFF]) || data.starts(with: [0xFF, 0xFE]) {
-                return String(data: data, encoding: .utf16)
+                encoding = .utf16
+            } else if type.conforms(to: .utf16ExternalPlainText) {
+                encoding = .utf16BigEndian
+            } else {
+                encoding = .utf16LittleEndian
             }
-            let encoding: String.Encoding = type.conforms(to: .utf16ExternalPlainText) ? .utf16BigEndian : .utf16LittleEndian
             return String(data: data, encoding: encoding)
+        } else {
+            return String(data: data, encoding: .utf8)
         }
-        return String(data: data, encoding: .utf8)
     }
 }

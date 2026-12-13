@@ -7,10 +7,7 @@ final class SharedQRContentTests: XCTestCase {
     func testLoadsURLAndExplicitUTF8PlainText() async throws {
         let text = "Meet at the east entrance. 入口で待ち合わせ"
         let textProvider = NSItemProvider()
-        textProvider.registerDataRepresentation(
-            forTypeIdentifier: UTType.utf8PlainText.identifier,
-            visibility: .all
-        ) { complete in
+        textProvider.registerDataRepresentation(for: .utf8PlainText, visibility: .all) { complete in
             complete(Data(text.utf8), nil)
             return nil
         }
@@ -35,21 +32,34 @@ final class SharedQRContentTests: XCTestCase {
         XCTAssertEqual(contents, [.url(url), .text(text)])
     }
 
+    func testReadsArchivedStringAsURL() async throws {
+        let url = try XCTUnwrap(URL(string: "https://example.com/meet?gate=east"))
+        let provider = try archivedProvider(for: url.absoluteString as NSString, type: .url)
+
+        let contents = await SharedQRContent.read(from: [provider])
+        XCTAssertEqual(contents, [.url(url)])
+    }
+
     func testReadsOnlyStringsFromArchivedUTF16Representations() async throws {
         let text = "入口で待ち合わせ"
         let file = URL(fileURLWithPath: "/tmp/private.txt")
-        let providers = try [text as NSString, file as NSURL].map { object in
-            let data = try NSKeyedArchiver.archivedData(withRootObject: object, requiringSecureCoding: true)
-            let provider = NSItemProvider()
-            provider.registerDataRepresentation(for: .utf16PlainText, visibility: .all) { complete in
-                complete(data, nil)
-                return nil
-            }
-            return provider
-        }
+        let providers = try [
+            archivedProvider(for: text as NSString, type: .utf16PlainText),
+            archivedProvider(for: file as NSURL, type: .utf16PlainText),
+        ]
 
         let contents = await SharedQRContent.read(from: providers)
         XCTAssertEqual(contents, [.text(text)])
+    }
+
+    private func archivedProvider(for object: any NSSecureCoding, type: UTType) throws -> NSItemProvider {
+        let data = try NSKeyedArchiver.archivedData(withRootObject: object, requiringSecureCoding: true)
+        let provider = NSItemProvider()
+        provider.registerDataRepresentation(for: type, visibility: .all) { complete in
+            complete(data, nil)
+            return nil
+        }
+        return provider
     }
 
     func testIgnoresFileURLAndKeepsTextFromNextProvider() async {
@@ -62,10 +72,7 @@ final class SharedQRContentTests: XCTestCase {
 
     func testLoadsUTF16ExternalPlainTextWithoutBOM() async {
         let provider = NSItemProvider()
-        provider.registerDataRepresentation(
-            forTypeIdentifier: UTType.utf16ExternalPlainText.identifier,
-            visibility: .all
-        ) { complete in
+        provider.registerDataRepresentation(for: .utf16ExternalPlainText, visibility: .all) { complete in
             complete(Data([0x53, 0x17]), nil)
             return nil
         }
