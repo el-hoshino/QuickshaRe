@@ -20,36 +20,21 @@ public struct AppRootView: View {
     public init() {}
 
     public var body: some View {
-        tabs
-            .environment(\.qrCodeGenerator, qrCodeGenerator)
-            .onChange(of: scenePhase) { _, newValue in
-                if newValue == .active {
-                    reloadHistories?()
-                    reloadFavorites?()
-                }
-            }
-    }
-
-    @ViewBuilder private var tabs: some View {
-        if #available(iOS 18, *) {
-            TabView {
-                Tab("Create", systemImage: "qrcode") {
-                    TextInputView()
-                }
-                if isHistoryAvailable || isFavoritesAvailable {
-                    Tab("Saved", systemImage: "archivebox") {
-                        TextHistoryView(isSavedTab: true)
-                    }
-                }
-            }
-        } else {
-            TabView {
+        TabView {
+            Tab("Create", systemImage: "qrcode") {
                 TextInputView()
-                    .tabItem { Label("Create", systemImage: "qrcode") }
-                if isHistoryAvailable || isFavoritesAvailable {
+            }
+            if isHistoryAvailable || isFavoritesAvailable {
+                Tab("Saved", systemImage: "archivebox") {
                     TextHistoryView(isSavedTab: true)
-                        .tabItem { Label("Saved", systemImage: "archivebox") }
                 }
+            }
+        }
+        .environment(\.qrCodeGenerator, qrCodeGenerator)
+        .onChange(of: scenePhase) { _, newValue in
+            if newValue == .active {
+                reloadHistories?()
+                reloadFavorites?()
             }
         }
     }
