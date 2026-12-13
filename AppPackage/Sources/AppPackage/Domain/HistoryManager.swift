@@ -8,7 +8,7 @@
 import Foundation
 import Observation
 
-private let defaultSuiteName = "group.net.crazism.QuickshaRe"
+private let defaultSuiteName: String = "group.net.crazism.QuickshaRe"
 
 @MainActor
 @Observable
@@ -20,9 +20,9 @@ public final class HistoryManager {
     }
 
     private let userDefaults: UserDefaults
-    private let defaultsVersionKey = "HistoryManagerDefaultsVersion"
-    private let defaultsHistoryKey = "HistoryManagerGenerationHistory"
-    private let maxHistoryCount = 50
+    private let defaultsVersionKey: String = "HistoryManagerDefaultsVersion"
+    private let defaultsHistoryKey: String = "HistoryManagerGenerationHistory"
+    private let maxHistoryCount: Int = 50
     private var histories: [History] = []
 
     /// Opens the history shared by the app and its share extension.

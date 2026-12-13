@@ -10,8 +10,8 @@ import AppPackage
 
 @main
 struct QuickshaReApp: App {
-    @State private var historyManager = HistoryManager()
-    @State private var favoriteManager = FavoriteManager(
+    @State private var historyManager: HistoryManager = .init()
+    @State private var favoriteManager: FavoriteManager = .init(
         userDefaults: .standard,
         favoritesKey: "FavoriteQRContents"
     )

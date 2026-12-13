@@ -7,11 +7,11 @@ struct QRComposer: View {
     var showsHeading: Bool
     var onGenerate: (String) -> Void
 
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) var verticalSizeClass: UserInterfaceSizeClass?
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var lineHeight: CGFloat = 22
-    @State private var draft = ""
-    @State private var hasLimitedHeight = false
+    @State private var draft: String = ""
+    @State private var hasLimitedHeight: Bool = false
     @FocusState private var isEditing: Bool
 
     var body: some View {
@@ -114,7 +114,7 @@ private struct GenerateButton: View {
 }
 
 private struct CreateHeading: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var headlineSize = 43.0
+    @ScaledMetric(relativeTo: .largeTitle) private var headlineSize: CGFloat = 43
     var isInline: Bool
 
     private var title: LocalizedStringKey {
@@ -158,7 +158,7 @@ private struct DraftHeader: View {
         }
     }
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
     @Binding var text: String
     @FocusState.Binding var isEditing: Bool
     var showsTitle: Bool
@@ -202,7 +202,7 @@ private struct DraftHeader: View {
 }
 
 private struct DraftField: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
     @Binding var text: String
     @FocusState.Binding var isEditing: Bool
 

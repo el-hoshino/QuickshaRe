@@ -15,7 +15,7 @@ class ShareViewController: UIViewController {
     private struct Dismiss: Error {}
 
     private var loadTask: Task<Void, Never>?
-    private lazy var generator = QRPictureGenerator()
+    private lazy var generator: QRPictureGenerator = .init()
 
     override func viewDidLoad() {
         super.viewDidLoad()

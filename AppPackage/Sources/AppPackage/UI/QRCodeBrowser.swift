@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Shows the selected code without adding it to History again.
 struct QRCodeBrowser<Sidebar: View>: View {
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.qrCodeGenerator) private var generator
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass: UserInterfaceSizeClass?
+    @Environment(\.qrCodeGenerator) var generator: (any QRCodeGeneratorObject)?
     @State private var selection: String?
     @ViewBuilder var sidebar: (Binding<String?>) -> Sidebar
 

@@ -7,8 +7,8 @@ struct SavedView: View {
         case favorites
     }
 
-    @Environment(\.isHistoryAvailable) private var isHistoryAvailable
-    @Environment(\.isFavoritesAvailable) private var isFavoritesAvailable
+    @Environment(\.isHistoryAvailable) var isHistoryAvailable: Bool
+    @Environment(\.isFavoritesAvailable) var isFavoritesAvailable: Bool
     @State private var collection: SavedCollection = .history
 
     private var activeCollection: SavedCollection {
@@ -52,8 +52,8 @@ struct SavedView: View {
 }
 
 private struct FavoritesList: View {
-    @Environment(\.favorites) private var favorites
-    @Environment(\.deleteFavorite) private var deleteFavorite
+    @Environment(\.favorites) var favorites: [Favorite]?
+    @Environment(\.deleteFavorite) var deleteFavorite: DeleteFavoriteAction?
     @Binding var selection: String?
 
     /// The empty state offers “View History” only when the host provides history.

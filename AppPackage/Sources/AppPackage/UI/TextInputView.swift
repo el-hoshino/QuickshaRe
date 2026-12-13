@@ -10,12 +10,12 @@ import SwiftUI
 
 /// Edits a draft and presents its QR code next to the editor or on a separate screen.
 public struct TextInputView: View {
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.qrCodeGenerator) private var generator
-    @Environment(\.addHistory) private var addHistory
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass: UserInterfaceSizeClass?
+    @Environment(\.qrCodeGenerator) var generator: (any QRCodeGeneratorObject)?
+    @Environment(\.addHistory) var addHistory: AddHistoryAction?
     @State private var result: GenerationResult?
-    @State private var presentsResult = false
-    @State private var isStacked = false
+    @State private var presentsResult: Bool = false
+    @State private var isStacked: Bool = false
 
     /// Creates an empty editor that uses the environment's QR generator.
     public init() {}
@@ -93,7 +93,7 @@ private struct CreationLayout: Layout {
 }
 
 private struct QRPreview: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
     var result: GenerationResult?
     var showsPayload: Bool
 
@@ -117,7 +117,7 @@ private struct QRPreview: View {
 }
 
 private struct QRResultScreen: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss: DismissAction
     var result: GenerationResult
 
     var body: some View {

@@ -72,6 +72,22 @@ Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee
 - Pass a closure directly when a parent or host handles a specific view event.
   For example, the share extension passes `onClose` to `ShareQRCodeView`.
 
+## Property declarations
+
+Write an explicit type for every property, including properties with default
+values and property wrappers. Local variables can use type inference.
+
+In a SwiftUI view, give `@Environment` properties their explicit value type
+and use internal access by default. In previews and tests, supply alternate
+values with `.environment(\.dynamicTypeSize, .accessibility1)`.
+Keep view-owned `@State` and `@FocusState` private.
+
+```swift
+@Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
+@State private var draft: String = ""
+@FocusState private var isEditing: Bool
+```
+
 ## Stored properties in structs
 
 Declare stored instance properties with `var` by default. Use a `let` binding

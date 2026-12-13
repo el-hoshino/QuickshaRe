@@ -19,8 +19,8 @@ public struct TextHistoryView: View {
 }
 
 struct HistoryList: View {
-    @Environment(\.histories) private var histories
-    @Environment(\.deleteHistory) private var deleteHistory
+    @Environment(\.histories) var histories: [History]?
+    @Environment(\.deleteHistory) var deleteHistory: DeleteHistoryAction?
     @Binding var selection: String?
 
     var body: some View {

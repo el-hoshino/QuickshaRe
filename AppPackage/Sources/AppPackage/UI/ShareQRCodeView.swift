@@ -19,7 +19,7 @@ public struct ShareQRCodeView: View {
         }
     }
 
-    @Environment(\.addHistory) private var addHistory
+    @Environment(\.addHistory) var addHistory: AddHistoryAction?
     @State private var selection: QRPayload?
     private var items: [Item]?
     private var onClose: @MainActor @Sendable () -> Void

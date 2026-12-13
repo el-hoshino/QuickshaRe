@@ -10,7 +10,7 @@ import CoreImage.CIFilterBuiltins
 
 /// Generates QR codes with high error correction, reusing a Core Image context.
 public final class QRPictureGenerator: QRCodeGeneratorObject {
-    private let context = CIContext()
+    private let context: CIContext = .init()
 
     /// Creates a generator for repeated use.
     public init() {}

@@ -12,11 +12,11 @@ import SwiftUI
 struct QRCodeImageView: View {
     var content: String
     var picture: Picture?
-    var isInline = false
-    var showsPayload = true
+    var isInline: Bool = false
+    var showsPayload: Bool = true
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var availableSize = CGSize(width: 0, height: CGFloat.infinity)
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
+    @State private var availableSize: CGSize = .init(width: 0, height: CGFloat.infinity)
 
     var body: some View {
         let compact = isInline || availableSize.height < 600
@@ -90,7 +90,7 @@ struct QRCodeImageView: View {
 }
 
 private struct ScanHeading: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
     var isInline: Bool
     var isShort: Bool
 
@@ -114,9 +114,9 @@ private struct ScanHeading: View {
 }
 
 struct QRFavoriteButton: View {
-    @Environment(\.favorites) private var favorites
-    @Environment(\.addFavorite) private var addFavorite
-    @Environment(\.deleteFavorite) private var deleteFavorite
+    @Environment(\.favorites) var favorites: [Favorite]?
+    @Environment(\.addFavorite) var addFavorite: AddFavoriteAction?
+    @Environment(\.deleteFavorite) var deleteFavorite: DeleteFavoriteAction?
 
     var content: String
 
