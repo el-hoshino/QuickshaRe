@@ -1,9 +1,5 @@
 import SwiftUI
 
-private extension EnvironmentValues {
-    @Entry var closeShare: CloseShareAction?
-}
-
 /// Presents the representations supplied by a share extension and records each displayed code.
 public struct ShareQRCodeView: View {
     /// A shared value paired with the outcome of encoding it.
@@ -24,18 +20,15 @@ public struct ShareQRCodeView: View {
     }
 
     @Environment(\.addHistory) private var addHistory
-    @Environment(\.closeShare) private var closeShare
     @State private var selection: QRPayload?
     private var items: [Item]?
+    private var onClose: @MainActor @Sendable () -> Void
 
     /// Shows a progress indicator while `items` is `nil` and an empty state for an empty array.
-    public init(items: [Item]?) {
+    /// The host ends the current share request in `onClose`.
+    public init(items: [Item]?, onClose: @escaping @MainActor @Sendable () -> Void) {
         self.items = items
-    }
-
-    /// Supplies the host action that ends the current share request.
-    public func onClose(perform action: @escaping @MainActor @Sendable () -> Void) -> some View {
-        environment(\.closeShare, CloseShareAction(perform: action))
+        self.onClose = onClose
     }
 
     public var body: some View {
@@ -59,14 +52,10 @@ public struct ShareQRCodeView: View {
                 ToolbarItem(placement: .principal) {
                     QRBrand()
                 }
-                if let closeShare {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            closeShare()
-                        } label: {
-                            Label("Close", systemImage: "xmark")
-                                .labelStyle(.iconOnly)
-                        }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(action: onClose) {
+                        Label("Close", systemImage: "xmark")
+                            .labelStyle(.iconOnly)
                     }
                 }
             }

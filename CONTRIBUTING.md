@@ -62,9 +62,11 @@ Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee
 - Read just the values and actions a view needs through `@Environment`.
   For example, a view that records a code reads `@Environment(\.addHistory)`.
   The root supplies the history manager.
-- Expose individual operations as callable values with `callAsFunction` when
-  that makes them easy to replace in previews and tests. A small protocol
-  also works for a focused dependency such as QR generation.
+- Use a Domain action with `callAsFunction` for an operation whose provider and
+  consumer can live far apart in the view hierarchy. Supply it through the
+  environment. A small protocol also works for a dependency such as QR generation.
+- Pass a closure directly when a parent or host handles a specific view event.
+  For example, the share extension passes `onClose` to `ShareQRCodeView`.
 
 ## Stored properties in structs
 

@@ -46,11 +46,10 @@ class ShareViewController: UIViewController {
     }
 
     private func makeShareView(items: [ShareQRCodeView.Item]?) -> some View {
-        ShareQRCodeView(items: items)
-            .onClose { [weak self] in
-                self?.loadTask?.cancel()
-                self?.extensionContext?.cancelRequest(withError: Dismiss())
-            }
-            .environment(\._historyManager, items.map { _ in HistoryManager() })
+        ShareQRCodeView(items: items) { [weak self] in
+            self?.loadTask?.cancel()
+            self?.extensionContext?.cancelRequest(withError: Dismiss())
+        }
+        .environment(\._historyManager, items.map { _ in HistoryManager() })
     }
 }

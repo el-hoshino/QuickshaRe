@@ -37,7 +37,10 @@ struct SavedView: View {
                 case .history:
                     HistoryList(selection: selection)
                 case .favorites:
-                    FavoritesList(selection: selection, viewHistory: isHistoryAvailable ? { collection = .history } : nil)
+                    FavoritesList(
+                        selection: selection,
+                        onShowHistory: isHistoryAvailable ? { collection = .history } : nil
+                    )
                 }
             }
             .navigationTitle("Saved")
@@ -52,7 +55,9 @@ private struct FavoritesList: View {
     @Environment(\.favorites) private var favorites
     @Environment(\.deleteFavorite) private var deleteFavorite
     @Binding var selection: String?
-    var viewHistory: (() -> Void)?
+
+    /// The empty state offers “View History” only when the host provides history.
+    var onShowHistory: (() -> Void)?
 
     var body: some View {
         QRCodeList(entries: favorites ?? [], selection: $selection) { entry in
@@ -65,8 +70,8 @@ private struct FavoritesList: View {
                 } description: {
                     Text("Tap the star on a QR code to keep it here.")
                 } actions: {
-                    if let viewHistory {
-                        Button("View History", action: viewHistory)
+                    if let onShowHistory {
+                        Button("View History", action: onShowHistory)
                     }
                 }
             }
