@@ -79,12 +79,10 @@ private struct FavoritesList: View {
     }
 }
 
-#Preview {
+#if DEBUG
+#Preview(traits: .modifier(SavedCodesPreview())) {
+    @Previewable @State var generator: QRPictureGenerator = .init()
     SavedView()
-        .environment(\._historyManager, HistoryManager())
-        .environment(\._favoriteManager, FavoriteManager(
-            userDefaults: .standard,
-            favoritesKey: "FavoriteQRPreviewContents"
-        ))
-        .environment(\.qrCodeGenerator, QRPictureGenerator())
+        .environment(\.qrCodeGenerator, generator)
 }
+#endif

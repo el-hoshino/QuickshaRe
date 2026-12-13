@@ -43,8 +43,10 @@ struct HistoryList: View {
     }
 }
 
-#Preview {
+#if DEBUG
+#Preview(traits: .modifier(SavedCodesPreview())) {
+    @Previewable @State var generator: QRPictureGenerator = .init()
     TextHistoryView()
-        .environment(\._historyManager, HistoryManager())
-        .environment(\.qrCodeGenerator, QRPictureGenerator())
+        .environment(\.qrCodeGenerator, generator)
 }
+#endif

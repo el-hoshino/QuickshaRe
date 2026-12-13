@@ -42,11 +42,8 @@ public struct AppRootView: View {
     }
 }
 
-#Preview {
+#if DEBUG
+#Preview(traits: .modifier(SavedCodesPreview())) {
     AppRootView()
-        .environment(\._historyManager, HistoryManager())
-        .environment(\._favoriteManager, FavoriteManager(
-            userDefaults: .standard,
-            favoritesKey: "FavoriteQRPreviewContents"
-        ))
 }
+#endif
