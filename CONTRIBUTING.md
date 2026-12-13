@@ -123,16 +123,50 @@ Declare stored and computed properties before a SwiftUI view’s `body` by
 default. This puts the definitions of layout decisions and helper views
 above the code that uses them.
 
-In a SwiftUI view, give `@Environment` properties their explicit value type
-and use internal access by default. In previews and tests, supply alternate
-values with `.environment(\.dynamicTypeSize, .accessibility1)`.
-Keep view-owned `@State` and `@FocusState` private.
+Keep view-owned `@State` and `@FocusState` private. Give each `@Environment`
+property an explicit value type and leave it internal by default.
 
 ```swift
 @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
 @State private var draft: String = ""
 @FocusState private var isEditing: Bool
 ```
+
+### Replacing a read-only environment value
+
+Use `.environment(_:_:)` for a writable key path. An action such as
+`EnvironmentValues.addFavorite` is a read-only computed property, so the
+modifier cannot replace it directly. In a preview or test, an internal
+`@Environment` property lets the caller pass a different `Environment` wrapper
+to the view’s synthesized memberwise initializer. For example, making
+`QRFavoriteButton.addFavorite` private would prevent a preview in another file
+from passing the `addFavorite:` argument.
+
+This preview supplies an empty favorites list and redirects the Add action.
+Reserve these overrides for previews and tests. Production callers use the
+view’s default key paths.
+
+```swift
+#if DEBUG
+private extension EnvironmentValues {
+    var previewFavorites: [Favorite]? { [] }
+
+    var previewAddFavorite: AddFavoriteAction {
+        .preview { favorite in print("Would add \(favorite)") }
+    }
+}
+
+#Preview {
+    QRFavoriteButton(
+        favorites: .init(\.previewFavorites),
+        addFavorite: .init(\.previewAddFavorite),
+        content: "https://example.com"
+    )
+}
+#endif
+```
+
+See [overriding an environment key path in a preview](https://speakerdeck.com/lovee/no-you-dont-need-a-viewmodel?slide=97).
 
 ## Stored properties in structs
 
