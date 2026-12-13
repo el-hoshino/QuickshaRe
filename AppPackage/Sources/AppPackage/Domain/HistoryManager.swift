@@ -19,68 +19,78 @@ public final class HistoryManager {
         case v1
     }
 
-    private let userDefaults: UserDefaults = .init(suiteName: defaultSuiteName) ?? { // swiftlint:disable:this optional_default_value
-        assertionFailure("Failed to initialize UserDefaults with suite name \(defaultSuiteName)")
-        return .standard
-    }()
+    private let userDefaults: UserDefaults
     private let defaultsVersionKey = "HistoryManagerDefaultsVersion"
     private let defaultsHistoryKey = "HistoryManagerGenerationHistory"
     private let maxHistoryCount = 50
+    private var histories: [History] = []
 
-    private var histories: [History] = [] {
-        didSet {
-            saveHistories()
+    /// Opens the history shared by the app and its share extension.
+    public convenience init() {
+        if let defaults = UserDefaults(suiteName: defaultSuiteName) {
+            self.init(userDefaults: defaults)
+        } else {
+            assertionFailure("Failed to initialize UserDefaults with suite name \(defaultSuiteName)")
+            self.init(userDefaults: .standard)
         }
     }
 
-    public init() {
-        guard let version: SaveDataVersion = userDefaults.loadCodable(forKey: defaultsVersionKey) else {
-            return
-        }
+    init(userDefaults: UserDefaults) {
+        self.userDefaults = userDefaults
+        reloadHistories()
+    }
 
-        switch version {
-        case .v1:
-            reloadHistories()
+    private func storedHistories() -> [History] {
+        let version: SaveDataVersion? = userDefaults.loadCodable(forKey: defaultsVersionKey)
+        if version == .v1, let saved: [History] = userDefaults.loadCodable(forKey: defaultsHistoryKey) {
+            return saved
+        } else {
+            return []
         }
     }
 
-    private func saveHistories() {
+    private func updateHistories(_ update: (inout [History]) -> Void) {
+        // The app can edit history while the extension waits for a provider or a new selection.
+        var updated = storedHistories()
+        update(&updated)
+        histories = updated
+
         userDefaults.saveCodable(SaveDataVersion.v1, forKey: defaultsVersionKey)
-        userDefaults.saveCodable(histories, forKey: defaultsHistoryKey)
+        userDefaults.saveCodable(updated, forKey: defaultsHistoryKey)
         userDefaults.synchronize()
     }
-
 }
 
 extension HistoryManager: HistoryManagerProtocol {
-
     public func reloadHistories() {
-        // swiftlint:disable:next optional_default_value
-        histories = userDefaults.loadCodable(forKey: defaultsHistoryKey) ?? []
+        histories = storedHistories()
     }
 
     public func addHistory(_ history: History) {
-        var updatedHistories = histories.filter { $0 != history }
-        updatedHistories.append(history)
-        while updatedHistories.count >= maxHistoryCount {
-            updatedHistories.removeFirst()
+        updateHistories { entries in
+            entries.removeAll { $0 == history }
+            entries.append(history)
+            while entries.count >= maxHistoryCount {
+                entries.removeFirst()
+            }
         }
-        histories = updatedHistories
     }
 
     public func deleteHistory(_ history: History) {
-        guard histories.contains(history) else { return }
-        histories.removeAll { $0 == history }
+        updateHistories { entries in
+            entries.removeAll { $0 == history }
+        }
     }
 
     public func deleteAllHistories() {
-        histories.removeAll()
+        updateHistories { entries in
+            entries.removeAll()
+        }
     }
 
     public func getHistories() -> [History] {
         histories.reversed()
     }
-
 }
 
 private extension UserDefaults {
@@ -88,10 +98,12 @@ private extension UserDefaults {
         let data = try? JSONEncoder().encode(value)
         setValue(data, forKey: key)
     }
-    
+
     func loadCodable<Element: Codable>(forKey key: String) -> Element? {
-        guard let data = data(forKey: key) else { return nil }
-        let element = try? JSONDecoder().decode(Element.self, from: data)
-        return element
+        if let data = data(forKey: key) {
+            return try? JSONDecoder().decode(Element.self, from: data)
+        } else {
+            return nil
+        }
     }
 }
