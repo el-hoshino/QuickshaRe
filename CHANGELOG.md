@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Redesigned Create, Saved and the share extension. Create accepts multiline text and pasted links. The scan screen shows the QR code alongside its source and lets you add it to Favorites.
+- Saved brings History and Favorites together. You can reopen a code or swipe to remove it.
+- The layout adapts when you fold or rotate iPhone Duo, keeping your draft and selection in place.
+- The share extension lets you switch between a link and its text when both are available. If a QR code cannot be generated, the app and extension show an explanation in its place.
 - QuickshaRe and its share extension now require iOS 18.0 or later.
 - Building QuickshaRe now requires Swift 6.2 or later. The app, share extension and `AppPackage` use `MainActor` as their default isolation.
 
