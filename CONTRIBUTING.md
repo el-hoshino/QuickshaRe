@@ -50,6 +50,10 @@ Use separate `if` statements with early returns and a final, unindented
 
 ## SwiftUI dependencies
 
+Use `import SwiftUI` only in UI code. Keep models, domain logic and their
+unit tests independent of SwiftUI. For example, declare `QRCodeGeneratorObject`
+in `Domain` and define its `EnvironmentValues.qrCodeGenerator` entry in `UI`.
+
 Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee/items/a7eb15f766ca4da406e9).
 
 - Keep transient view state, such as the draft or selected tab, in the view
