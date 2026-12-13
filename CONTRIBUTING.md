@@ -72,6 +72,14 @@ Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee
 - Pass a closure directly when a parent or host handles a specific view event.
   For example, the share extension passes `onClose` to `ShareQRCodeView`.
 
+## Extensions
+
+Use a `private extension` for helpers that belong to one file. If members
+are shared across the module, put the extension in a file named for the
+extended type. For example, define shared SwiftUI colors in `Color.swift`.
+For a large group of extensions, keep the type name in each filename,
+as in `EnvironmentValues+Favorites.swift`.
+
 ## Property declarations
 
 Write an explicit type for every property, including properties with default
