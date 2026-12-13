@@ -1,15 +1,5 @@
 import SwiftUI
 
-/// Closes the share request in the UIKit host.
-private struct CloseShareAction: Sendable {
-    var perform: @MainActor @Sendable () -> Void
-
-    @MainActor
-    func callAsFunction() {
-        perform()
-    }
-}
-
 private extension EnvironmentValues {
     @Entry var closeShare: CloseShareAction?
 }

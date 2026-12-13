@@ -27,6 +27,27 @@ final class HistoryManagerTests: XCTestCase {
         XCTAssertEqual(manager.getHistories(), ["Saved with v1"])
     }
 
+    func testHistoryActionsUpdateTheSharedStore() throws {
+        let suite = "HistoryManagerTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let app = HistoryManager(userDefaults: defaults)
+        let share = HistoryManager(userDefaults: defaults)
+        app.addHistoryAction("Draft")
+        share.addHistoryAction("Link")
+        app.reloadHistoriesAction()
+        XCTAssertEqual(app.getHistories(), ["Link", "Draft"])
+
+        app.deleteHistoryAction(of: "Draft")
+        share.reloadHistoriesAction()
+        XCTAssertEqual(share.getHistories(), ["Link"])
+
+        share.deleteAllHistoriesAction()
+        app.reloadHistoriesAction()
+        XCTAssertTrue(app.getHistories().isEmpty)
+    }
+
     func testRegeneratingEquivalentTextPersistsTheLatestUTF8() throws {
         let suite = "HistoryManagerTests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

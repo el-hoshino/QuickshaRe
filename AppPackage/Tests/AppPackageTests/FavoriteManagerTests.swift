@@ -4,6 +4,25 @@ import XCTest
 
 @MainActor
 final class FavoriteManagerTests: XCTestCase {
+    func testFavoriteActionsUseTheirManager() throws {
+        let suite = "FavoriteManagerTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let manager = FavoriteManager(userDefaults: defaults, favoritesKey: "favorites")
+        let add = manager.addFavoriteAction
+        let remove = manager.deleteFavoriteAction
+        add("Link")
+        XCTAssertEqual(defaults.stringArray(forKey: "favorites"), ["Link"])
+
+        defaults.set(["Draft", "Link"], forKey: "favorites")
+        manager.reloadFavoritesAction()
+        XCTAssertEqual(manager.getFavorites(), ["Draft", "Link"])
+
+        remove(of: "Link")
+        XCTAssertEqual(manager.getFavorites(), ["Draft"])
+    }
+
     func testManagersPersistFavoritesUnderTheInjectedKey() throws {
         let suiteName = "FavoriteManagerTests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
