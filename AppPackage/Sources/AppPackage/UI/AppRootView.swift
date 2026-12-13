@@ -7,14 +7,16 @@
 
 import SwiftUI
 
+/// Presents Create and the available Saved collections.
 public struct AppRootView: View {
-    @State private var qrCodeGenerator: QRCodeGeneratorObject = QRPictureGenerator()
+    @State private var qrCodeGenerator = QRPictureGenerator()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isHistoryAvailable) private var isHistoryAvailable
     @Environment(\.isFavoritesAvailable) private var isFavoritesAvailable
     @Environment(\.reloadHistories) private var reloadHistories
     @Environment(\.reloadFavorites) private var reloadFavorites
 
+    /// Creates the tab hierarchy and supplies its QR generator.
     public init() {}
 
     public var body: some View {
