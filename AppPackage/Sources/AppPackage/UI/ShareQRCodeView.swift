@@ -1,10 +1,27 @@
 import SwiftUI
 
-public struct ShareQRCodeView: View {
-    public struct Item {
-        fileprivate let payload: QRPayload
-        fileprivate let picture: Picture?
+/// Closes the share request in the UIKit host.
+private struct CloseShareAction: Sendable {
+    var perform: @MainActor @Sendable () -> Void
 
+    @MainActor
+    func callAsFunction() {
+        perform()
+    }
+}
+
+private extension EnvironmentValues {
+    @Entry var closeShare: CloseShareAction?
+}
+
+/// Presents the representations supplied by a share extension and records each displayed code.
+public struct ShareQRCodeView: View {
+    /// A shared value paired with the outcome of encoding it.
+    public struct Item {
+        fileprivate var payload: QRPayload
+        fileprivate var picture: Picture?
+
+        /// Preserves the sender's content type even if the text looks like a URL.
         public init(content: SharedQRContent, picture: Picture?) {
             switch content {
             case .url:
@@ -16,15 +33,19 @@ public struct ShareQRCodeView: View {
         }
     }
 
+    @Environment(\.addHistory) private var addHistory
+    @Environment(\.closeShare) private var closeShare
     @State private var selection: QRPayload?
-    private let items: [Item]?
-    private let onSelect: (String) -> Void
-    private let onClose: () -> Void
+    private var items: [Item]?
 
-    public init(items: [Item]?, onSelect: @escaping (String) -> Void, onClose: @escaping () -> Void) {
+    /// Shows a progress indicator while `items` is `nil` and an empty state for an empty array.
+    public init(items: [Item]?) {
         self.items = items
-        self.onSelect = onSelect
-        self.onClose = onClose
+    }
+
+    /// Supplies the host action that ends the current share request.
+    public func onClose(perform action: @escaping @MainActor @Sendable () -> Void) -> some View {
+        environment(\.closeShare, CloseShareAction(perform: action))
     }
 
     public var body: some View {
@@ -48,10 +69,14 @@ public struct ShareQRCodeView: View {
                 ToolbarItem(placement: .principal) {
                     QRBrand()
                 }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(action: onClose) {
-                        Label("Close", systemImage: "xmark")
-                            .labelStyle(.iconOnly)
+                if let closeShare {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            closeShare()
+                        } label: {
+                            Label("Close", systemImage: "xmark")
+                                .labelStyle(.iconOnly)
+                        }
                     }
                 }
             }
@@ -63,7 +88,7 @@ public struct ShareQRCodeView: View {
     @ViewBuilder private func content(for items: [Item]) -> some View {
         if let selected = items.first(where: { $0.payload == selection }) ?? items.first {
             if items.count > 1 {
-                Picker("Content type", selection: selectedPayload(in: items)) {
+                Picker("Content type", selection: selectedPayload(defaultingTo: selected.payload)) {
                     ForEach(items, id: \.payload) { item in
                         Text(item.payload.kind.title).tag(item.payload)
                     }
@@ -76,6 +101,9 @@ public struct ShareQRCodeView: View {
                     .font(.title2.bold())
                     .accessibilityAddTraits(.isHeader)
                 QRScanCard(picture: picture, maximumWidth: 242)
+                    .onChange(of: selected.payload, initial: true) {
+                        addHistory?(selected.payload.text)
+                    }
             } else {
                 QRCodeUnavailableView()
             }
@@ -90,14 +118,11 @@ public struct ShareQRCodeView: View {
         }
     }
 
-    private func selectedPayload(in items: [Item]) -> Binding<QRPayload?> {
+    private func selectedPayload(defaultingTo payload: QRPayload) -> Binding<QRPayload> {
         Binding {
-            selection ?? items.first?.payload
+            selection ?? payload
         } set: { value in
             selection = value
-            if let item = items.first(where: { $0.payload == value }), item.picture != nil {
-                onSelect(item.payload.text)
-            }
         }
     }
 }

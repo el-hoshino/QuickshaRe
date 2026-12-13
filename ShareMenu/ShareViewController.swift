@@ -16,12 +16,11 @@ class ShareViewController: UIViewController {
 
     private var loadTask: Task<Void, Never>?
     private lazy var generator = QRPictureGenerator()
-    private lazy var historyManager = HistoryManager()
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        let host = UIHostingController(rootView: shareView(items: nil))
+        let host = UIHostingController(rootView: makeShareView(items: nil))
         addChild(host)
         host.view.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(host.view)
@@ -33,32 +32,25 @@ class ShareViewController: UIViewController {
         ])
         host.didMove(toParent: self)
 
-        loadTask = Task { [weak self] in
-            await self?.loadContent(into: host)
-        }
-    }
-
-    private func shareView(items: [ShareQRCodeView.Item]?) -> ShareQRCodeView {
-        ShareQRCodeView(items: items) { [weak self] content in
-            self?.historyManager.addHistory(content)
-        } onClose: { [weak self] in
-            self?.loadTask?.cancel()
-            self?.extensionContext?.cancelRequest(withError: Dismiss())
-        }
-    }
-
-    private func loadContent(into host: UIHostingController<ShareQRCodeView>) async {
         let inputs = extensionContext?.inputItems.compactMap { $0 as? NSExtensionItem } ?? []
-        let sharedContents = await SharedQRContent.read(from: inputs.flatMap { $0.attachments ?? [] })
-        guard !Task.isCancelled else { return }
+        let providers = inputs.flatMap { $0.attachments ?? [] }
+        loadTask = Task { [weak self] in
+            let contents = await SharedQRContent.read(from: providers)
+            guard let self, !Task.isCancelled else { return }
 
-        let pictures = sharedContents.map { generator.qrPicture(for: $0.value) }
-        let items = zip(sharedContents, pictures).map { content, picture in
-            ShareQRCodeView.Item(content: content, picture: picture)
+            let items = contents.map { content in
+                ShareQRCodeView.Item(content: content, picture: generator.qrPicture(for: content.value))
+            }
+            host.rootView = makeShareView(items: items)
         }
-        host.rootView = shareView(items: items)
-        if let first = sharedContents.first, let firstPicture = pictures.first, firstPicture != nil {
-            historyManager.addHistory(first.value)
-        }
+    }
+
+    private func makeShareView(items: [ShareQRCodeView.Item]?) -> some View {
+        ShareQRCodeView(items: items)
+            .onClose { [weak self] in
+                self?.loadTask?.cancel()
+                self?.extensionContext?.cancelRequest(withError: Dismiss())
+            }
+            .environment(\._historyManager, items.map { _ in HistoryManager() })
     }
 }
