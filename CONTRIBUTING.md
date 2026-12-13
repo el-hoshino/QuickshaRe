@@ -72,6 +72,24 @@ Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee
 - Pass a closure directly when a parent or host handles a specific view event.
   For example, the share extension passes `onClose` to `ShareQRCodeView`.
 
+## SwiftUI view identity
+
+When the same view needs different arguments, declare it once and vary the
+arguments. For example, keep one label as the favorite status changes.
+
+```swift
+Label(
+    isFavorite ? "Remove from Favorites" : "Add to Favorites",
+    systemImage: isFavorite ? "star.fill" : "star"
+)
+```
+
+Putting the same view in both branches of an `if` gives it two structural
+identities. Switching branches can reset local state or focus. Use conditional
+views for distinct content or for content that should appear or disappear.
+When only the arrangement changes, choose a layout with `AnyLayout` and
+declare its children once.
+
 ## Extensions
 
 Use a `private extension` for helpers that belong to one file. If members
