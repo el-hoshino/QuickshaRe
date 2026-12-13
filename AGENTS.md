@@ -1,5 +1,9 @@
 # Repository Guidelines
 
+## Coding conventions
+
+Read and follow [CONTRIBUTING.md](CONTRIBUTING.md) when writing or reviewing code.
+
 ## Branch workflow
 
 - Follow GitHub Flow.
