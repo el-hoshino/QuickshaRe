@@ -51,8 +51,10 @@ Use separate `if` statements with early returns and a final, unindented
 ## SwiftUI dependencies
 
 Use `import SwiftUI` only in UI code. Keep models, domain logic and their
-unit tests independent of SwiftUI. For example, declare `QRCodeGeneratorObject`
-in `Domain` and define its `EnvironmentValues.qrCodeGenerator` entry in `UI`.
+unit tests independent of SwiftUI. Keep managers, generators, their protocols
+and other domain types in `Domain/Objects`. For example, declare
+`QRCodeGeneratorObject` there and define its `EnvironmentValues.qrCodeGenerator`
+entry in `UI`.
 
 Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee/items/a7eb15f766ca4da406e9).
 
@@ -69,8 +71,8 @@ Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee
 
 Use a callable action for a domain operation when its provider and consumer
 can be far apart in the view hierarchy. An action can coordinate several
-dependencies. Give each action its own file in `Domain` and keep managers
-independent of the actions that use them.
+dependencies. Give each action its own file in `Domain/Actions` and keep
+managers independent of the actions that use them.
 
 - Give the action an internal initializer that takes the dependencies needed
   for that operation, such as `AddFavoriteAction(favoriteManager:)`.
