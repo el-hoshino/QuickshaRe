@@ -35,7 +35,8 @@ struct QRCodeImageView: View {
         if isShort {
             let verticalPadding: CGFloat = 32
             let headingAndSpacing: CGFloat = showsHeading ? 40 : 0
-            return min(264, max(112, availableSize.height - verticalPadding - headingAndSpacing))
+            let availableHeight = availableSize.height - verticalPadding - headingAndSpacing
+            return availableHeight.clamped(into: 112...264)
         } else if !showsPayload || (!isInline && availableSize.height < 600) {
             return 264
         } else {
