@@ -9,8 +9,8 @@
 import CoreTransferable
 import SwiftUI
 
-struct QRPasteContent: Transferable {
-    let text: String
+private struct QRPasteContent: Transferable {
+    var text: String
 
     static var transferRepresentation: some TransferRepresentation {
         ProxyRepresentation(importing: { (url: URL) in Self(text: url.absoluteString) })
@@ -18,11 +18,13 @@ struct QRPasteContent: Transferable {
     }
 }
 
+/// Edits a draft and presents its QR code next to the editor or on a separate screen.
 public struct TextInputView: View {
     private struct GenerationResult: Hashable {
+        // A new generation gets a new navigation identity, even for identical input.
         private let id = UUID()
-        let text: String
-        let picture: Picture?
+        var text: String
+        var picture: Picture?
 
         static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.id == rhs.id
@@ -42,6 +44,7 @@ public struct TextInputView: View {
     @State private var generationResult: GenerationResult?
     @State private var compactPath: [GenerationResult] = []
 
+    /// Creates an empty editor that uses the environment's QR generator.
     public init() {}
 
     public var body: some View {

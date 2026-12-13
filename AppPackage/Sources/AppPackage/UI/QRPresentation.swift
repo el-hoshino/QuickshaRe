@@ -5,6 +5,7 @@ extension Color {
     static var qrPanel: Color { Color("QRPanel", bundle: .module) }
 }
 
+/// The original text and the labels used to present it in a result or a saved row.
 struct QRPayload: Hashable {
     enum Kind: Hashable {
         case url
@@ -25,40 +26,44 @@ struct QRPayload: Hashable {
         }
     }
 
-    let text: String
+    var text: String
     var kind: Kind { explicitKind ?? (url == nil ? .text : .url) }
 
-    private let explicitKind: Kind?
+    private var explicitKind: Kind?
     private var url: URL? {
-        guard text.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
-              let url = URL(string: text), let scheme = url.scheme else {
+        if text.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
+           let url = URL(string: text), let scheme = url.scheme {
+            let requiresHost = ["http", "https"].contains(scheme.lowercased())
+            return requiresHost && url.host == nil ? nil : url
+        } else {
             return nil
         }
-        if ["http", "https"].contains(scheme.lowercased()), url.host == nil {
-            return nil
-        }
-        return url
     }
 
+    /// Preserves the sender's declared kind, or infers it from the current text.
     init(_ text: String, kind: Kind? = nil) {
         self.text = text
         self.explicitKind = kind
     }
 
+    /// The page name, host, or first nonempty line of the saved text.
     var rowTitle: String {
         if kind == .url, let url, let host = url.host {
             let path = url.lastPathComponent
             return path.isEmpty || path == "/" ? host : path
+        } else {
+            return text.split(whereSeparator: \.isNewline).first.map(String.init) ?? text
         }
-        return text.split(whereSeparator: \.isNewline).first.map(String.init) ?? text
     }
 
+    /// The URL without its scheme or the next line of the saved text.
     var rowSubtitle: String {
-        guard kind == .url, let url, let scheme = url.scheme, url.host != nil else {
+        if kind == .url, let url, let scheme = url.scheme, url.host != nil {
+            return String(text.dropFirst(scheme.count + "://".count))
+        } else {
             let remaining = text.split(whereSeparator: \.isNewline).dropFirst()
             return remaining.first.map(String.init) ?? text
         }
-        return String(text.dropFirst(scheme.count + "://".count))
     }
 }
 
@@ -75,7 +80,7 @@ struct QRBrand: View {
 }
 
 struct QRPayloadIcon: View {
-    let kind: QRPayload.Kind
+    var kind: QRPayload.Kind
 
     var body: some View {
         Image(systemName: kind.symbol)
@@ -88,7 +93,7 @@ struct QRPayloadIcon: View {
 }
 
 struct QRPayloadCard: View {
-    let payload: QRPayload
+    var payload: QRPayload
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -124,7 +129,7 @@ struct QRCodeUnavailableView: View {
 }
 
 struct QRScanCard: View {
-    let picture: Picture
+    var picture: Picture
     var maximumWidth: CGFloat = 302
     var quietZone: CGFloat = 32
 

@@ -1,5 +1,5 @@
 //
-//  ContentView.swift
+//  QRCodeImageView.swift
 //  QuickshaRe
 //
 //  Created by 史翔新 on 2019/12/17.
@@ -8,9 +8,10 @@
 
 import SwiftUI
 
+/// Presents a generated code or its error alongside the original content.
 struct QRCodeImageView: View {
-    let content: String
-    let picture: Picture?
+    var content: String
+    var picture: Picture?
     var isInline = false
     var showsPayload = true
 
@@ -71,7 +72,7 @@ struct QRFavoriteButton: View {
     @Environment(\.addFavorite) private var addFavorite
     @Environment(\.deleteFavorite) private var deleteFavorite
 
-    let content: String
+    var content: String
 
     var body: some View {
         if let favorites, let addFavorite, let deleteFavorite {

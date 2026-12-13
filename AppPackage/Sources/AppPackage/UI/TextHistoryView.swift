@@ -1,13 +1,14 @@
 //
-//  TextListView.swift
+//  TextHistoryView.swift
 //
 //  Created by 史 翔新 on 2023/04/16.
 //
 
 import SwiftUI
 
+/// Lists saved text and opens a selected code without adding a new history entry.
 public struct TextHistoryView: View {
-    private enum Collection: Hashable {
+    private enum SavedCollection: Hashable {
         case history
         case favorites
     }
@@ -18,18 +19,19 @@ public struct TextHistoryView: View {
     @Environment(\.favorites) private var favorites
     @Environment(\.deleteHistory) private var deleteHistory
     @Environment(\.deleteFavorite) private var deleteFavorite
-    @State private var collection: Collection = .history
+    @State private var collection: SavedCollection = .history
     @State private var selection: String?
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
-    private let isSavedTab: Bool
-    private var activeCollection: Collection {
+    private var isSavedTab: Bool
+    private var activeCollection: SavedCollection {
         isSavedTab && (histories == nil || collection == .favorites) ? .favorites : .history
     }
     private var entries: [String] {
         (activeCollection == .history ? histories : favorites) ?? []
     }
 
+    /// Creates a history list without the Favorites picker.
     public init() {
         isSavedTab = false
     }
@@ -43,8 +45,8 @@ public struct TextHistoryView: View {
             VStack(spacing: 12) {
                 if isSavedTab, histories != nil, favorites != nil {
                     Picker("Saved collection", selection: $collection) {
-                        Text("History").tag(Collection.history)
-                        Text("Favorites").tag(Collection.favorites)
+                        Text("History").tag(SavedCollection.history)
+                        Text("Favorites").tag(SavedCollection.favorites)
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 24)
