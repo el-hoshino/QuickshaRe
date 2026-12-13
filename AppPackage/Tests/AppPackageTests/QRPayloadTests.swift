@@ -1,6 +1,7 @@
 import XCTest
 @testable import AppPackage
 
+@MainActor
 final class QRPayloadTests: XCTestCase {
     func testSavedURLUsesPathOrHostForTitle() {
         let page = QRPayload("https://example.com/events/meet")

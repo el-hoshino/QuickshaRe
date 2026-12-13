@@ -10,7 +10,6 @@ import Observation
 
 private let defaultSuiteName: String = "group.net.crazism.QuickshaRe"
 
-@MainActor
 @Observable
 public final class HistoryManager {
 

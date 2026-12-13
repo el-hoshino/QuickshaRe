@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - QuickshaRe and its share extension now require iOS 18.0 or later.
+- Building QuickshaRe now requires Swift 6.2 or later. The app, share extension and `AppPackage` use `MainActor` as their default isolation.
 
 ## [1.1.0] - 2025-01-13
 

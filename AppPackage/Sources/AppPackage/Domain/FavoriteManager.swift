@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 
-@MainActor
 @Observable
 public final class FavoriteManager: FavoriteManagerProtocol {
     private let userDefaults: UserDefaults

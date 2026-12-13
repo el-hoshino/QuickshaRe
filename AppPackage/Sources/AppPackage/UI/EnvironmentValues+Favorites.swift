@@ -8,10 +8,7 @@ extension EnvironmentValues {
     var isFavoritesAvailable: Bool {
         _favoriteManager != nil
     }
-}
 
-@MainActor
-extension EnvironmentValues {
     var reloadFavorites: ReloadFavoritesAction? {
         _favoriteManager?.reloadFavoritesAction
     }
