@@ -8,20 +8,23 @@ extension EnvironmentValues {
     var isFavoritesAvailable: Bool {
         _favoriteManager != nil
     }
+}
 
-    @MainActor var reloadFavorites: ReloadFavoritesAction? {
+@MainActor
+extension EnvironmentValues {
+    var reloadFavorites: ReloadFavoritesAction? {
         _favoriteManager?.reloadFavoritesAction
     }
 
-    @MainActor var favorites: [Favorite]? {
+    var favorites: [Favorite]? {
         _favoriteManager?.getFavorites()
     }
 
-    @MainActor var addFavorite: AddFavoriteAction? {
+    var addFavorite: AddFavoriteAction? {
         _favoriteManager?.addFavoriteAction
     }
 
-    @MainActor var deleteFavorite: DeleteFavoriteAction? {
+    var deleteFavorite: DeleteFavoriteAction? {
         _favoriteManager?.deleteFavoriteAction
     }
 }
