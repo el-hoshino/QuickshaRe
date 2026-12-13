@@ -1,4 +1,4 @@
-@preconcurrency import Foundation
+import Foundation
 import UniformTypeIdentifiers
 
 public enum SharedQRContent: Hashable, Sendable {
@@ -38,27 +38,12 @@ public enum SharedQRContent: Hashable, Sendable {
         let isURL = type.conforms(to: .url) && !type.conforms(to: .fileURL)
         guard isURL || type == .text || type.conforms(to: .plainText) else { return nil }
 
-        let item = try? await provider.loadItem(forTypeIdentifier: type.identifier)
-        if isURL, let url = item as? URL {
-            return url.isFileURL ? nil : .url(url)
-        }
-
-        let string: String?
-        if let text = item as? String {
-            string = text
-        } else {
-            let data: Data?
-            if let loaded = item as? Data {
-                data = loaded
-            } else {
-                data = await withCheckedContinuation { continuation in
-                    _ = provider.loadDataRepresentation(forTypeIdentifier: type.identifier) { data, _ in
-                        continuation.resume(returning: data)
-                    }
-                }
+        let data: Data? = await withCheckedContinuation { continuation in
+            _ = provider.loadDataRepresentation(for: type) { data, _ in
+                continuation.resume(returning: data)
             }
-            string = data.flatMap { decode($0, as: type) }
         }
+        let string = data.flatMap { decode($0, as: type) }
 
         if isURL {
             if let string, let url = URL(string: string), url.scheme != nil, !url.isFileURL {
@@ -80,6 +65,13 @@ public enum SharedQRContent: Hashable, Sendable {
     }
 
     private static func decode(_ data: Data, as type: UTType) -> String? {
+        // Older item providers can deliver an archived NSString for a text or URL type.
+        if data.starts(with: "bplist00".utf8),
+           let archive = try? NSKeyedUnarchiver(forReadingFrom: data) {
+            defer { archive.finishDecoding() }
+            return archive.decodeObject(of: NSString.self, forKey: NSKeyedArchiveRootObjectKey) as String?
+        }
+
         if type.conforms(to: .utf16ExternalPlainText) || type.conforms(to: .utf16PlainText) {
             if data.starts(with: [0xFE, 0xFF]) || data.starts(with: [0xFF, 0xFE]) {
                 return String(data: data, encoding: .utf16)

@@ -6,7 +6,7 @@
 //  Copyright © 2020 Crazism. All rights reserved.
 //
 
-@preconcurrency import UIKit
+import UIKit
 import SwiftUI
 import AppPackage
 
