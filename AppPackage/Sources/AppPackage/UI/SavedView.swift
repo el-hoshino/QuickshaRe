@@ -53,7 +53,7 @@ struct SavedView: View {
 
 private struct FavoritesList: View {
     @Environment(\.favorites) var favorites: [Favorite]?
-    @Environment(\.deleteFavorite) var deleteFavorite: DeleteFavoriteAction?
+    @Environment(\.deleteFavorite) var deleteFavorite: DeleteFavoriteAction
     @Binding var selection: String?
 
     /// The empty state offers “View History” only when the host provides history.
@@ -61,7 +61,7 @@ private struct FavoritesList: View {
 
     var body: some View {
         QRCodeList(entries: favorites ?? [], selection: $selection) { entry in
-            deleteFavorite?(of: entry)
+            deleteFavorite(of: entry)
         }
         .overlay {
             if favorites?.isEmpty == true {

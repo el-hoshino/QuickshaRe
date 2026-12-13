@@ -115,13 +115,13 @@ private struct ScanHeading: View {
 
 struct QRFavoriteButton: View {
     @Environment(\.favorites) var favorites: [Favorite]?
-    @Environment(\.addFavorite) var addFavorite: AddFavoriteAction?
-    @Environment(\.deleteFavorite) var deleteFavorite: DeleteFavoriteAction?
+    @Environment(\.addFavorite) var addFavorite: AddFavoriteAction
+    @Environment(\.deleteFavorite) var deleteFavorite: DeleteFavoriteAction
 
     var content: String
 
     var body: some View {
-        if let favorites, let addFavorite, let deleteFavorite {
+        if let favorites {
             let isFavorite = favorites.contains(content)
             let title: LocalizedStringKey = isFavorite ? "Remove from Favorites" : "Add to Favorites"
 

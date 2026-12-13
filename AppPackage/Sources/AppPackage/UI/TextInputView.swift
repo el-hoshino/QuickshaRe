@@ -12,7 +12,7 @@ import SwiftUI
 public struct TextInputView: View {
     @Environment(\.horizontalSizeClass) var horizontalSizeClass: UserInterfaceSizeClass?
     @Environment(\.qrCodeGenerator) var generator: (any QRCodeGeneratorObject)?
-    @Environment(\.addHistory) var addHistory: AddHistoryAction?
+    @Environment(\.addHistory) var addHistory: AddHistoryAction
     @State private var result: GenerationResult?
     @State private var presentsResult: Bool = false
     @State private var isStacked: Bool = false
@@ -59,7 +59,7 @@ public struct TextInputView: View {
         result = GenerationResult(text: text, picture: picture)
         presentsResult = true
         if picture != nil {
-            addHistory?(text)
+            addHistory(text)
         }
     }
 }

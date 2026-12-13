@@ -13,8 +13,8 @@ public struct AppRootView: View {
     @Environment(\.scenePhase) var scenePhase: ScenePhase
     @Environment(\.isHistoryAvailable) var isHistoryAvailable: Bool
     @Environment(\.isFavoritesAvailable) var isFavoritesAvailable: Bool
-    @Environment(\.reloadHistories) var reloadHistories: ReloadHistoriesAction?
-    @Environment(\.reloadFavorites) var reloadFavorites: ReloadFavoritesAction?
+    @Environment(\.reloadHistories) var reloadHistories: ReloadHistoriesAction
+    @Environment(\.reloadFavorites) var reloadFavorites: ReloadFavoritesAction
 
     /// Creates the tab hierarchy and supplies its QR generator.
     public init() {}
@@ -33,11 +33,11 @@ public struct AppRootView: View {
         .environment(\.qrCodeGenerator, qrCodeGenerator)
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
-            reloadHistories?()
+            reloadHistories()
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
-            reloadFavorites?()
+            reloadFavorites()
         }
     }
 }

@@ -62,15 +62,31 @@ Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee
 - Read just the values and actions a view needs through `@Environment`.
   For example, a view that records a code reads `@Environment(\.addHistory)`.
   The root supplies the history manager.
-- Use a Domain action with `callAsFunction` for an operation whose provider and
-  consumer can live far apart in the view hierarchy. Supply it through the
-  environment. A small protocol also works for a dependency such as QR generation.
-- Keep an action’s stored closure private and restrict its initializer to the
-  file that defines the action and its manager. Production code obtains actions
-  from that manager. For previews and tests, expose custom behavior through
-  `static func preview(_:) -> Self` inside `#if DEBUG` by default.
 - Pass a closure directly when a parent or host handles a specific view event.
   For example, the share extension passes `onClose` to `ShareQRCodeView`.
+
+### Domain actions
+
+Use a callable action for a domain operation when its provider and consumer
+can be far apart in the view hierarchy. An action can coordinate several
+dependencies. Give each action its own file in `Domain` and keep managers
+independent of the actions that use them.
+
+- Give the action an internal initializer that takes the dependencies needed
+  for that operation, such as `AddFavoriteAction(favoriteManager:)`.
+  Keep the stored closure and the initializer that accepts a closure private.
+  Views invoke the action through `callAsFunction`.
+- In `UI`, store injectable dependencies with `@Entry`. Build each action in a
+  read-only computed property on `EnvironmentValues` using those dependencies.
+- Keep the action nonoptional. Implement `static func emptyAction() -> Self`
+  to return an action that does nothing. When a required dependency is
+  missing, return `.emptyAction()` from the environment property. Use separate
+  availability or data properties to decide which controls to show.
+- For previews and tests, expose custom behavior through
+  `static func preview(_:) -> Self` inside `#if DEBUG` by default.
+
+See [action construction](https://speakerdeck.com/lovee/no-you-dont-need-a-viewmodel?slide=94)
+and [environment composition](https://speakerdeck.com/lovee/no-you-dont-need-a-viewmodel?slide=95).
 
 ## SwiftUI view identity
 

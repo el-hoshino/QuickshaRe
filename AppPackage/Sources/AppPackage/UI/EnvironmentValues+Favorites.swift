@@ -9,19 +9,22 @@ extension EnvironmentValues {
         _favoriteManager != nil
     }
 
-    var reloadFavorites: ReloadFavoritesAction? {
-        _favoriteManager?.reloadFavoritesAction
+    var reloadFavorites: ReloadFavoritesAction {
+        guard let favoriteManager = _favoriteManager else { return .emptyAction() }
+        return ReloadFavoritesAction(favoriteManager: favoriteManager)
     }
 
     var favorites: [Favorite]? {
         _favoriteManager?.getFavorites()
     }
 
-    var addFavorite: AddFavoriteAction? {
-        _favoriteManager?.addFavoriteAction
+    var addFavorite: AddFavoriteAction {
+        guard let favoriteManager = _favoriteManager else { return .emptyAction() }
+        return AddFavoriteAction(favoriteManager: favoriteManager)
     }
 
-    var deleteFavorite: DeleteFavoriteAction? {
-        _favoriteManager?.deleteFavoriteAction
+    var deleteFavorite: DeleteFavoriteAction {
+        guard let favoriteManager = _favoriteManager else { return .emptyAction() }
+        return DeleteFavoriteAction(favoriteManager: favoriteManager)
     }
 }

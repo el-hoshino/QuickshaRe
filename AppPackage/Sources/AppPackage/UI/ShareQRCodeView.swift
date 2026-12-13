@@ -19,7 +19,7 @@ public struct ShareQRCodeView: View {
         }
     }
 
-    @Environment(\.addHistory) var addHistory: AddHistoryAction?
+    @Environment(\.addHistory) var addHistory: AddHistoryAction
     @State private var selection: QRPayload?
     private var items: [Item]?
     private var onClose: @MainActor @Sendable () -> Void
@@ -81,7 +81,7 @@ public struct ShareQRCodeView: View {
                     .accessibilityAddTraits(.isHeader)
                 QRScanCard(picture: picture, maximumWidth: 242)
                     .onChange(of: selected.payload, initial: true) {
-                        addHistory?(selected.payload.text)
+                        addHistory(selected.payload.text)
                     }
             } else {
                 QRCodeUnavailableView()

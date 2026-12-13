@@ -20,13 +20,13 @@ public struct TextHistoryView: View {
 
 struct HistoryList: View {
     @Environment(\.histories) var histories: [History]?
-    @Environment(\.deleteHistory) var deleteHistory: DeleteHistoryAction?
+    @Environment(\.deleteHistory) var deleteHistory: DeleteHistoryAction
     @Binding var selection: String?
 
     var body: some View {
         if let histories {
             QRCodeList(entries: histories, selection: $selection) { entry in
-                deleteHistory?(of: entry)
+                deleteHistory(of: entry)
             }
             .overlay {
                 if histories.isEmpty {

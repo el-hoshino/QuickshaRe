@@ -1,22 +1,25 @@
 import SwiftUI
 
 public extension EnvironmentValues {
-    @Entry var _historyManager: HistoryManagerProtocol?
+    @Entry var _historyManager: (any HistoryManagerProtocol)?
 
     var histories: [History]? {
         _historyManager?.getHistories()
     }
 
-    var addHistory: AddHistoryAction? {
-        _historyManager?.addHistoryAction
+    var addHistory: AddHistoryAction {
+        guard let historyManager = _historyManager else { return .emptyAction() }
+        return AddHistoryAction(historyManager: historyManager)
     }
 
-    var deleteHistory: DeleteHistoryAction? {
-        _historyManager?.deleteHistoryAction
+    var deleteHistory: DeleteHistoryAction {
+        guard let historyManager = _historyManager else { return .emptyAction() }
+        return DeleteHistoryAction(historyManager: historyManager)
     }
 
-    var deleteAllHistories: DeleteAllHistoriesAction? {
-        _historyManager?.deleteAllHistoriesAction
+    var deleteAllHistories: DeleteAllHistoriesAction {
+        guard let historyManager = _historyManager else { return .emptyAction() }
+        return DeleteAllHistoriesAction(historyManager: historyManager)
     }
 }
 
@@ -25,7 +28,8 @@ extension EnvironmentValues {
         _historyManager != nil
     }
 
-    var reloadHistories: ReloadHistoriesAction? {
-        _historyManager?.reloadHistoriesAction
+    var reloadHistories: ReloadHistoriesAction {
+        guard let historyManager = _historyManager else { return .emptyAction() }
+        return ReloadHistoriesAction(historyManager: historyManager)
     }
 }

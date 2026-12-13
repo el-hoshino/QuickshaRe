@@ -5,6 +5,26 @@ import XCTest
 @testable import AppPackage
 
 extension FavoriteManagerTests {
+    func testFavoriteActionsDoNothingAfterRemovingTheManager() throws {
+        let suite = "FavoriteManagerTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let manager = FavoriteManager(userDefaults: defaults, favoritesKey: "favorites")
+        var environment = EnvironmentValues()
+        environment._favoriteManager = manager
+        environment.addFavorite("Keep")
+
+        environment._favoriteManager = nil
+        environment.addFavorite("Ignore")
+        environment.deleteFavorite(of: "Keep")
+        environment.reloadFavorites()
+
+        XCTAssertFalse(environment.isFavoritesAvailable)
+        XCTAssertNil(environment.favorites)
+        XCTAssertEqual(manager.getFavorites(), ["Keep"])
+    }
+
     func testReloadDoesNotWriteBackARemovedKey() throws {
         let suiteName = "FavoriteManagerTests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
@@ -15,12 +35,11 @@ extension FavoriteManagerTests {
         manager.addFavorite("お気に入り")
         var environment = EnvironmentValues()
         XCTAssertFalse(environment.isFavoritesAvailable)
-        XCTAssertNil(environment.reloadFavorites)
         environment._favoriteManager = manager
         XCTAssertTrue(environment.isFavoritesAvailable)
 
         defaults.removeObject(forKey: key)
-        try XCTUnwrap(environment.reloadFavorites)()
+        environment.reloadFavorites()
 
         XCTAssertTrue(manager.getFavorites().isEmpty)
         XCTAssertNil(defaults.object(forKey: key))
@@ -44,7 +63,7 @@ extension FavoriteManagerTests {
         } onChange: {
             secondWindowChanged.fulfill()
         }
-        try XCTUnwrap(firstWindow.addFavorite)(favorite)
+        firstWindow.addFavorite(favorite)
         XCTAssertEqual(secondWindow.favorites, [favorite])
         XCTAssertEqual(XCTWaiter.wait(for: [secondWindowChanged], timeout: 0), .completed)
 
@@ -54,7 +73,7 @@ extension FavoriteManagerTests {
         } onChange: {
             firstWindowChanged.fulfill()
         }
-        try XCTUnwrap(secondWindow.deleteFavorite)(of: favorite)
+        secondWindow.deleteFavorite(of: favorite)
         XCTAssertEqual(firstWindow.favorites, [])
         XCTAssertEqual(XCTWaiter.wait(for: [firstWindowChanged], timeout: 0), .completed)
     }
