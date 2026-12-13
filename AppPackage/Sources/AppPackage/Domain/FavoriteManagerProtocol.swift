@@ -15,6 +15,12 @@ struct ReloadFavoritesAction: Sendable {
         self.execution = execution
     }
 
+    #if DEBUG
+    static func preview(_ execution: @escaping @MainActor @Sendable () -> Void = {}) -> Self {
+        Self(execution: execution)
+    }
+    #endif
+
     @MainActor
     func callAsFunction() {
         execution()
@@ -28,9 +34,11 @@ struct AddFavoriteAction: Sendable {
         self.execution = execution
     }
 
-    static func preview(with execution: @escaping @MainActor @Sendable (Favorite) -> Void = { _ in }) -> Self {
+    #if DEBUG
+    static func preview(_ execution: @escaping @MainActor @Sendable (Favorite) -> Void = { _ in }) -> Self {
         Self(execution: execution)
     }
+    #endif
 
     @MainActor
     func callAsFunction(_ favorite: Favorite) {
@@ -45,9 +53,11 @@ struct DeleteFavoriteAction: Sendable {
         self.execution = execution
     }
 
-    static func preview(with execution: @escaping @MainActor @Sendable (Favorite) -> Void = { _ in }) -> Self {
+    #if DEBUG
+    static func preview(_ execution: @escaping @MainActor @Sendable (Favorite) -> Void = { _ in }) -> Self {
         Self(execution: execution)
     }
+    #endif
 
     @MainActor
     func callAsFunction(of favorite: Favorite) {

@@ -65,6 +65,10 @@ Follow the [environment-based design used in QuickshaRe](https://qiita.com/lovee
 - Use a Domain action with `callAsFunction` for an operation whose provider and
   consumer can live far apart in the view hierarchy. Supply it through the
   environment. A small protocol also works for a dependency such as QR generation.
+- Keep an action’s stored closure private and restrict its initializer to the
+  file that defines the action and its manager. Production code obtains actions
+  from that manager. For previews and tests, expose custom behavior through
+  `static func preview(_:) -> Self` inside `#if DEBUG` by default.
 - Pass a closure directly when a parent or host handles a specific view event.
   For example, the share extension passes `onClose` to `ShareQRCodeView`.
 

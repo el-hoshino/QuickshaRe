@@ -25,6 +25,12 @@ struct ReloadHistoriesAction: Sendable {
         self.execution = execution
     }
 
+    #if DEBUG
+    static func preview(_ execution: @escaping @MainActor @Sendable () -> Void = {}) -> Self {
+        Self(execution: execution)
+    }
+    #endif
+
     @MainActor
     func callAsFunction() {
         execution()
@@ -32,16 +38,18 @@ struct ReloadHistoriesAction: Sendable {
 }
 
 public struct AddHistoryAction: Sendable {
-    private var execution: @MainActor @Sendable (_ history: History) -> Void
+    private var execution: @MainActor @Sendable (History) -> Void
+
     fileprivate init(execution: @escaping @MainActor @Sendable (History) -> Void) {
         self.execution = execution
     }
-    public static func preview(with execution: @escaping @MainActor @Sendable (History) -> Void = { _ in }) -> Self {
-        return self.init(execution: {
-            print(#file, #line, #function)
-            execution($0)
-        })
+
+    #if DEBUG
+    public static func preview(_ execution: @escaping @MainActor @Sendable (History) -> Void = { _ in }) -> Self {
+        Self(execution: execution)
     }
+    #endif
+
     @MainActor
     public func callAsFunction(_ history: History) {
         execution(history)
@@ -49,16 +57,18 @@ public struct AddHistoryAction: Sendable {
 }
 
 public struct DeleteHistoryAction: Sendable {
-    private var execution: @MainActor @Sendable (_ history: History) -> Void
+    private var execution: @MainActor @Sendable (History) -> Void
+
     fileprivate init(execution: @escaping @MainActor @Sendable (History) -> Void) {
         self.execution = execution
     }
-    public static func preview(with execution: @escaping @MainActor @Sendable (History) -> Void = { _ in }) -> Self {
-        return self.init(execution: {
-            print(#file, #line, #function)
-            execution($0)
-        })
+
+    #if DEBUG
+    public static func preview(_ execution: @escaping @MainActor @Sendable (History) -> Void = { _ in }) -> Self {
+        Self(execution: execution)
     }
+    #endif
+
     @MainActor
     public func callAsFunction(of history: History) {
         execution(history)
@@ -67,15 +77,17 @@ public struct DeleteHistoryAction: Sendable {
 
 public struct DeleteAllHistoriesAction: Sendable {
     private var execution: @MainActor @Sendable () -> Void
+
     fileprivate init(execution: @escaping @MainActor @Sendable () -> Void) {
         self.execution = execution
     }
-    public static func preview(with execution: @escaping @MainActor @Sendable () -> Void = {}) -> Self {
-        return self.init(execution: {
-            print(#file, #line, #function)
-            execution()
-        })
+
+    #if DEBUG
+    public static func preview(_ execution: @escaping @MainActor @Sendable () -> Void = {}) -> Self {
+        Self(execution: execution)
     }
+    #endif
+
     @MainActor
     public func callAsFunction() {
         execution()

@@ -4,6 +4,21 @@ import XCTest
 
 @MainActor
 final class FavoriteManagerTests: XCTestCase {
+    #if DEBUG
+    func testPreviewActionsUseTheSuppliedFavoriteHandlers() {
+        var calls: [String] = []
+        let reload = ReloadFavoritesAction.preview { calls.append("reload") }
+        let add = AddFavoriteAction.preview { calls.append("add \($0)") }
+        let delete = DeleteFavoriteAction.preview { calls.append("delete \($0)") }
+
+        reload()
+        add("Link")
+        delete(of: "Draft")
+
+        XCTAssertEqual(calls, ["reload", "add Link", "delete Draft"])
+    }
+    #endif
+
     func testFavoriteActionsUseTheirManager() throws {
         let suite = "FavoriteManagerTests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
