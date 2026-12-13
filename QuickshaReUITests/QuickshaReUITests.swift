@@ -25,7 +25,28 @@ class QuickshaReUITests: XCTestCase {
         input.typeText("\nSecond line")
 
         XCTAssertEqual(input.value as? String, "First line\nSecond line")
-        XCTAssertTrue(app.buttons["generate-qr"].isEnabled)
+        let generate = app.buttons["generate-qr"]
+        XCTAssertTrue(generate.isEnabled)
+        XCTAssertTrue(generate.isHittable)
+
+        let dismiss = app.buttons["dismiss-keyboard"]
+        XCTAssertTrue(dismiss.waitForExistence(timeout: 5))
+        let keyboard = app.keyboards.firstMatch
+        let hadOnscreenKeyboard = keyboard.exists && keyboard.frame.intersects(app.frame)
+        dismiss.tap()
+        XCTAssertTrue(dismiss.waitForNonExistence(timeout: 5))
+        if hadOnscreenKeyboard {
+            XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+        }
+
+        let saved = app.buttons["Saved"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        XCTAssertTrue(saved.isHittable)
+        saved.tap()
+        XCTAssertTrue(input.waitForNonExistence(timeout: 5))
+        app.buttons["Create"].tap()
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertEqual(input.value as? String, "First line\nSecond line")
     }
 
     func testOversizedDraftShowsInlineErrorAndCanBeCorrected() {
@@ -104,19 +125,45 @@ class QuickshaReUITests: XCTestCase {
     }
 
     func testLandscapeResultKeepsTheCodeClearOfTheBackButton() throws {
+        try verifyLandscapeGeneration(contentSize: .large)
+    }
+
+    func testLargeTextControlsStayAboveTheLandscapeKeyboard() throws {
+        try verifyLandscapeGeneration(contentSize: .accessibilityExtraExtraExtraLarge)
+    }
+
+    private func verifyLandscapeGeneration(contentSize: UIContentSizeCategory) throws {
         let device = XCUIDevice.shared
         let previousOrientation = device.orientation
         device.orientation = .landscapeLeft
         defer { device.orientation = previousOrientation == .unknown ? .portrait : previousOrientation }
 
         let app = XCUIApplication()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize.rawValue]
         app.launch()
         let input = app.textViews["qr-input"]
         XCTAssertTrue(input.waitForExistence(timeout: 5))
         let message = "https://github.com/el-hoshino/QuickshaRe"
         input.tap()
         input.typeText(message)
-        app.buttons["generate-qr"].tap()
+        let generate = app.buttons["generate-qr"]
+        XCTAssertTrue(input.isHittable)
+        XCTAssertTrue(generate.isHittable)
+        let paste = app.buttons["Paste"]
+        let dismiss = app.buttons["dismiss-keyboard"]
+        XCTAssertTrue(dismiss.isHittable)
+        XCTAssertFalse(dismiss.frame.intersects(paste.frame))
+        XCTAssertFalse(paste.frame.intersects(input.frame))
+        let keyboard = app.keyboards.firstMatch
+        let isKeyboardVisible = keyboard.waitForExistence(timeout: 5) && keyboard.frame.intersects(app.frame)
+        if contentSize.isAccessibilityCategory {
+            try XCTSkipUnless(isKeyboardVisible, "This test requires the onscreen keyboard.")
+        }
+        if isKeyboardVisible {
+            XCTAssertLessThanOrEqual(input.frame.maxY, keyboard.frame.minY)
+            XCTAssertLessThanOrEqual(generate.frame.maxY, keyboard.frame.minY)
+        }
+        generate.tap()
 
         let code = app.images["QR Image"]
         let back = app.buttons["Back to input"]
