@@ -9,11 +9,15 @@
 import CoreImage.CIFilterBuiltins
 
 /// Generates QR codes with high error correction, reusing a Core Image context.
-public final class QRPictureGenerator: QRCodeGeneratorObject {
+public final class QRPictureGenerator {
     private let context: CIContext = .init()
 
     /// Creates a generator for repeated use.
     public init() {}
+
+    // Remove this deinit when dropping iOS 26 support.
+    // An implicit isolated deinitializer can crash outside a task (swiftlang/swift#88036).
+    deinit {}
 
     /// Returns a QR code for the UTF-8 representation of `text`, or `nil` if generation fails.
     public func qrPicture(for text: String) -> Picture? {

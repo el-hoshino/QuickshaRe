@@ -39,7 +39,13 @@ public final class HistoryManager {
         reloadHistories()
     }
 
-    private func storedHistories() -> [History] {
+    // Remove this deinit when dropping iOS 26 support.
+    // An implicit isolated deinitializer can crash outside a task (swiftlang/swift#88036).
+    deinit {}
+}
+
+private extension HistoryManager {
+    func storedHistories() -> [History] {
         guard let version: SaveDataVersion = userDefaults.loadCodable(forKey: defaultsVersionKey) else {
             return []
         }
@@ -49,7 +55,7 @@ public final class HistoryManager {
         }
     }
 
-    private func updateHistories(_ update: (inout [History]) -> Void) {
+    func updateHistories(_ update: (inout [History]) -> Void) {
         // The app can edit history while the extension waits for a provider or a new selection.
         var updated = storedHistories()
         update(&updated)
@@ -61,12 +67,12 @@ public final class HistoryManager {
     }
 }
 
-extension HistoryManager: HistoryManagerProtocol {
-    public func reloadHistories() {
+public extension HistoryManager {
+    func reloadHistories() {
         histories = storedHistories()
     }
 
-    public func addHistory(_ history: History) {
+    func addHistory(_ history: History) {
         updateHistories { entries in
             entries.removeAll { $0 == history }
             entries.append(history)
@@ -76,19 +82,19 @@ extension HistoryManager: HistoryManagerProtocol {
         }
     }
 
-    public func deleteHistory(_ history: History) {
+    func deleteHistory(_ history: History) {
         updateHistories { entries in
             entries.removeAll { $0 == history }
         }
     }
 
-    public func deleteAllHistories() {
+    func deleteAllHistories() {
         updateHistories { entries in
             entries.removeAll()
         }
     }
 
-    public func getHistories() -> [History] {
+    func getHistories() -> [History] {
         histories.reversed()
     }
 }

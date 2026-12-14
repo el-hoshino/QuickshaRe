@@ -1,7 +1,7 @@
 import SwiftUI
 
 public extension EnvironmentValues {
-    @Entry var _historyManager: (any HistoryManagerProtocol)?
+    @Entry var _historyManager: HistoryManager?
 
     var histories: [History]? {
         _historyManager?.getHistories()

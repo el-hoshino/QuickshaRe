@@ -1,7 +1,7 @@
 import SwiftUI
 
 public extension EnvironmentValues {
-    @Entry var _favoriteManager: (any FavoriteManagerProtocol)?
+    @Entry var _favoriteManager: FavoriteManager?
 }
 
 extension EnvironmentValues {

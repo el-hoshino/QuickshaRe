@@ -11,7 +11,7 @@ import SwiftUI
 /// Edits a draft and presents its QR code next to the editor or on a separate screen.
 public struct TextInputView: View {
     @Environment(\.horizontalSizeClass) var horizontalSizeClass: UserInterfaceSizeClass?
-    @Environment(\.qrCodeGenerator) var generator: (any QRCodeGeneratorObject)?
+    @Environment(\.generateQRCode) var generateQRCode: GenerateQRCodeAction
     @Environment(\.addHistory) var addHistory: AddHistoryAction
     @State private var result: GenerationResult?
     @State private var presentsResult: Bool = false
@@ -55,7 +55,7 @@ public struct TextInputView: View {
 
     private func generate(_ text: String) {
         guard !text.isEmpty else { return }
-        let picture = generator?.qrPicture(for: text)
+        let picture = generateQRCode(for: text)
         result = GenerationResult(text: text, picture: picture)
         presentsResult = true
         if picture != nil {

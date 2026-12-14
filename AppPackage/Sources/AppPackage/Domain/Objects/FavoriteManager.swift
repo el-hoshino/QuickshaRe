@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 @Observable
-public final class FavoriteManager: FavoriteManagerProtocol {
+public final class FavoriteManager {
     private let userDefaults: UserDefaults
     private let favoritesKey: String
     private var favorites: [Favorite] {
@@ -20,21 +20,27 @@ public final class FavoriteManager: FavoriteManagerProtocol {
         self.favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
     }
 
-    public func reloadFavorites() {
+    // Remove this deinit when dropping iOS 26 support.
+    // An implicit isolated deinitializer can crash outside a task (swiftlang/swift#88036).
+    deinit {}
+}
+
+public extension FavoriteManager {
+    func reloadFavorites() {
         favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
     }
 
-    public func getFavorites() -> [Favorite] {
+    func getFavorites() -> [Favorite] {
         favorites
     }
 
-    public func addFavorite(_ favorite: Favorite) {
+    func addFavorite(_ favorite: Favorite) {
         reloadFavorites()
         guard !favorites.contains(favorite) else { return }
         favorites.insert(favorite, at: 0)
     }
 
-    public func deleteFavorite(_ favorite: Favorite) {
+    func deleteFavorite(_ favorite: Favorite) {
         reloadFavorites()
         guard let index = favorites.firstIndex(of: favorite) else { return }
         favorites.remove(at: index)

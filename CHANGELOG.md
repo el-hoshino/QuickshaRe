@@ -12,8 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saved brings History and Favorites together. You can reopen a code or swipe to remove it.
 - The layout adapts when you fold or rotate iPhone Duo, keeping your draft and selection in place.
 - The share extension lets you switch between a link and its text when both are available. If a QR code cannot be generated, the app and extension show an explanation in its place.
-- QuickshaRe and its share extension now require iOS 18.0 or later.
+- QuickshaRe and its share extension now require iOS 26.0 or later.
 - Building QuickshaRe now requires Swift 6.2 or later. The app, share extension and `AppPackage` use `MainActor` as their default isolation.
+- `EnvironmentValues.qrCodeGenerator` now takes a `QRPictureGenerator` instance. Both `init()` and `qrPicture(for:)` run on the main actor. Create and Saved use `GenerateQRCodeAction`. The `QRCodeGeneratorObject` protocol has been removed.
+- `EnvironmentValues._historyManager` and `EnvironmentValues._favoriteManager` now accept `HistoryManager` and `FavoriteManager` directly. The `HistoryManagerProtocol` and `FavoriteManagerProtocol` protocols have been removed.
 
 ## [1.1.0] - 2025-01-13
 

@@ -5,7 +5,7 @@ struct DeleteFavoriteAction: Sendable {
         self.execution = execution
     }
 
-    init(favoriteManager: any FavoriteManagerProtocol) {
+    init(favoriteManager: FavoriteManager) {
         self.init(execution: favoriteManager.deleteFavorite)
     }
 
