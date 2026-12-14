@@ -214,7 +214,7 @@ class QuickshaReUITests: XCTestCase {
 
         generate.tap()
         XCTAssertTrue(app.images["QR Image"].waitForExistence(timeout: 5))
-        app.navigationBars.buttons["Back"].tap()
+        app.buttons["BackButton"].tap()
         XCTAssertTrue(input.waitForExistence(timeout: 5))
         XCTAssertEqual(input.value as? String, message)
         XCTAssertTrue(app.buttons["Saved"].isHittable)

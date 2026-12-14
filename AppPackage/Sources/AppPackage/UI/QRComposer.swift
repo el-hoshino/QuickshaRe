@@ -188,12 +188,9 @@ private struct DraftHeader: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(spacing: 12) {
-                // On iOS 18.0, PasteButton can deliver items off the main actor.
-                PasteButton(payloadType: PasteContent.self) { @Sendable items in
+                PasteButton(payloadType: PasteContent.self) { items in
                     guard let item = items.first else { return }
-                    Task { @MainActor in
-                        text = item.text
-                    }
+                    text = item.text
                 }
                 .fixedSize()
                 if isEditing {
