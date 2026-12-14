@@ -8,19 +8,18 @@
 
 import CoreImage.CIFilterBuiltins
 
-// Keep this class nonisolated and apply @MainActor only to qrPicture(for:).
-// The Swift runtime on iOS 26.0 can crash when an isolated deinitializer runs
-// outside a task (https://github.com/swiftlang/swift/issues/88036).
-
 /// Generates QR codes with high error correction, reusing a Core Image context.
-public nonisolated final class QRPictureGenerator: Sendable {
+public final class QRPictureGenerator {
     private let context: CIContext = .init()
 
     /// Creates a generator for repeated use.
     public init() {}
 
+    // Remove this deinit when dropping iOS 26 support.
+    // An implicit isolated deinitializer can crash outside a task (swiftlang/swift#88036).
+    deinit {}
+
     /// Returns a QR code for the UTF-8 representation of `text`, or `nil` if generation fails.
-    @MainActor
     public func qrPicture(for text: String) -> Picture? {
         let filter = CIFilter.qrCodeGenerator()
         filter.correctionLevel = "H"

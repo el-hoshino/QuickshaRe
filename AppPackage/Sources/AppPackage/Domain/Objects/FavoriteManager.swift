@@ -1,13 +1,11 @@
 import Foundation
 import Observation
 
-// Isolate state and operations so the class can be released outside a task.
-// On iOS 26.0, Swift can crash in an isolated deinitializer (swiftlang/swift#88036).
 @Observable
-public nonisolated final class FavoriteManager: Sendable {
-    @MainActor private let userDefaults: UserDefaults
+public final class FavoriteManager {
+    private let userDefaults: UserDefaults
     private let favoritesKey: String
-    @MainActor private var favorites: [Favorite] {
+    private var favorites: [Favorite] {
         didSet {
             guard favorites != oldValue else { return }
             let savedFavorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
@@ -16,15 +14,17 @@ public nonisolated final class FavoriteManager: Sendable {
         }
     }
 
-    @MainActor
     public init(userDefaults: UserDefaults, favoritesKey: String) {
         self.userDefaults = userDefaults
         self.favoritesKey = favoritesKey
         self.favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
     }
+
+    // Remove this deinit when dropping iOS 26 support.
+    // An implicit isolated deinitializer can crash outside a task (swiftlang/swift#88036).
+    deinit {}
 }
 
-@MainActor
 public extension FavoriteManager {
     func reloadFavorites() {
         favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []

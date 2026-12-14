@@ -10,24 +10,21 @@ import Observation
 
 private let defaultSuiteName: String = "group.net.crazism.QuickshaRe"
 
-// Isolate state and operations so the class can be released outside a task.
-// On iOS 26.0, Swift can crash in an isolated deinitializer (swiftlang/swift#88036).
 @Observable
-public nonisolated final class HistoryManager: Sendable {
+public final class HistoryManager {
 
     private enum SaveDataVersion: Codable {
         // swiftlint:disable:next identifier_name
         case v1
     }
 
-    @MainActor private let userDefaults: UserDefaults
+    private let userDefaults: UserDefaults
     private let defaultsVersionKey: String = "HistoryManagerDefaultsVersion"
     private let defaultsHistoryKey: String = "HistoryManagerGenerationHistory"
     private let maxHistoryCount: Int = 50
-    @MainActor private var histories: [History] = []
+    private var histories: [History] = []
 
     /// Opens the history shared by the app and its share extension.
-    @MainActor
     public convenience init() {
         guard let defaults = UserDefaults(suiteName: defaultSuiteName) else {
             assertionFailure("Failed to initialize UserDefaults with suite name \(defaultSuiteName)")
@@ -37,14 +34,16 @@ public nonisolated final class HistoryManager: Sendable {
         self.init(userDefaults: defaults)
     }
 
-    @MainActor
     init(userDefaults: UserDefaults) {
         self.userDefaults = userDefaults
         reloadHistories()
     }
+
+    // Remove this deinit when dropping iOS 26 support.
+    // An implicit isolated deinitializer can crash outside a task (swiftlang/swift#88036).
+    deinit {}
 }
 
-@MainActor
 private extension HistoryManager {
     func storedHistories() -> [History] {
         guard let version: SaveDataVersion = userDefaults.loadCodable(forKey: defaultsVersionKey) else {
@@ -68,7 +67,6 @@ private extension HistoryManager {
     }
 }
 
-@MainActor
 public extension HistoryManager {
     func reloadHistories() {
         histories = storedHistories()
