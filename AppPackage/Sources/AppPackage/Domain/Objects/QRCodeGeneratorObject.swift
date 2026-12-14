@@ -7,7 +7,8 @@
 //
 
 /// A source of QR code images for the app and its previews.
-public protocol QRCodeGeneratorObject: AnyObject {
+@MainActor
+public protocol QRCodeGeneratorObject: AnyObject, Sendable {
     /// Returns a QR code for the exact text, or `nil` if it cannot be encoded.
     func qrPicture(for text: String) -> Picture?
 }

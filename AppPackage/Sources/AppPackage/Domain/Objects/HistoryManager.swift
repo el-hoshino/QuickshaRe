@@ -11,7 +11,7 @@ import Observation
 private let defaultSuiteName: String = "group.net.crazism.QuickshaRe"
 
 @Observable
-public final class HistoryManager {
+public final class HistoryManager: HistoryManagerProtocol {
 
     private enum SaveDataVersion: Codable {
         // swiftlint:disable:next identifier_name
@@ -39,10 +39,6 @@ public final class HistoryManager {
         reloadHistories()
     }
 
-    // No cleanup needs the main actor. In iOS 26.0, Swift can crash when it
-    // runs an isolated deinitializer outside a task (swiftlang/swift#88036).
-    nonisolated deinit {}
-
     private func storedHistories() -> [History] {
         guard let version: SaveDataVersion = userDefaults.loadCodable(forKey: defaultsVersionKey) else {
             return []
@@ -63,9 +59,7 @@ public final class HistoryManager {
         userDefaults.saveCodable(updated, forKey: defaultsHistoryKey)
         userDefaults.synchronize()
     }
-}
 
-extension HistoryManager: HistoryManagerProtocol {
     public func reloadHistories() {
         histories = storedHistories()
     }
