@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The share extension lets you switch between a link and its text when both are available. If a QR code cannot be generated, the app and extension show an explanation in its place.
 - QuickshaRe and its share extension now require iOS 26.0 or later.
 - Building QuickshaRe now requires Swift 6.2 or later. The app, share extension and `AppPackage` use `MainActor` as their default isolation.
-- Custom implementations of `QRCodeGeneratorObject` must conform to `Sendable`. If your generator stores mutable state, you can mark its class `@MainActor`.
+- `EnvironmentValues.qrCodeGenerator` now accepts a `QRPictureGenerator` instance. The `QRCodeGeneratorObject` protocol has been removed. Create and Saved use `GenerateQRCodeAction` to generate codes.
 
 ## [1.1.0] - 2025-01-13
 

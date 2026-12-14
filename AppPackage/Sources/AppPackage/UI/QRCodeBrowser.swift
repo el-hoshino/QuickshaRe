@@ -3,7 +3,7 @@ import SwiftUI
 /// Shows the selected code without adding it to History again.
 struct QRCodeBrowser<Sidebar: View>: View {
     @Environment(\.horizontalSizeClass) var horizontalSizeClass: UserInterfaceSizeClass?
-    @Environment(\.qrCodeGenerator) var generator: (any QRCodeGeneratorObject)?
+    @Environment(\.generateQRCode) var generateQRCode: GenerateQRCodeAction
     @State private var selection: String?
     @ViewBuilder var sidebar: (Binding<String?>) -> Sidebar
 
@@ -15,7 +15,7 @@ struct QRCodeBrowser<Sidebar: View>: View {
             if let selection {
                 QRCodeImageView(
                     content: selection,
-                    picture: generator?.qrPicture(for: selection),
+                    picture: generateQRCode(for: selection),
                     isInline: horizontalSizeClass == .regular
                 )
                 .navigationTitle("QR code")

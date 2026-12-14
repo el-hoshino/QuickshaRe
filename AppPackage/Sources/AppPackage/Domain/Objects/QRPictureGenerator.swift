@@ -9,13 +9,14 @@
 import CoreImage.CIFilterBuiltins
 
 /// Generates QR codes with high error correction, reusing a Core Image context.
-public final class QRPictureGenerator: QRCodeGeneratorObject {
+public nonisolated final class QRPictureGenerator: Sendable {
     private let context: CIContext = .init()
 
     /// Creates a generator for repeated use.
     public init() {}
 
     /// Returns a QR code for the UTF-8 representation of `text`, or `nil` if generation fails.
+    @MainActor
     public func qrPicture(for text: String) -> Picture? {
         let filter = CIFilter.qrCodeGenerator()
         filter.correctionLevel = "H"
