@@ -352,7 +352,7 @@ class QuickshaReUITests: XCTestCase {
         XCTAssertTrue(shareAction.waitForExistence(timeout: 5))
         shareAction.tap()
 
-        let result = safari.staticTexts["Scan to share"]
+        let result = safari.staticTexts["Scan to open the link"]
         XCTAssertTrue(result.waitForExistence(timeout: 10))
         XCTAssertTrue(safari.staticTexts[url.absoluteString].exists)
         XCTAssertTrue(safari.images["QR Image"].exists)
