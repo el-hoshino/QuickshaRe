@@ -76,8 +76,9 @@ public struct ShareQRCodeView: View {
             }
 
             if let picture = selected.picture {
-                Text("Scan to share")
+                Text(selected.payload.kind.scanHeading)
                     .font(.title2.bold())
+                    .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 QRScanCard(picture: picture, maximumWidth: 242)
                     .onChange(of: selected.payload, initial: true) {
@@ -102,6 +103,15 @@ public struct ShareQRCodeView: View {
             selection ?? payload
         } set: { value in
             selection = value
+        }
+    }
+}
+
+private extension QRPayload.Kind {
+    var scanHeading: LocalizedStringKey {
+        switch self {
+        case .url: "Scan to open the link"
+        case .text: "Scan to read the text"
         }
     }
 }
