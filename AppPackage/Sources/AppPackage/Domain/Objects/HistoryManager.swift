@@ -39,6 +39,10 @@ public final class HistoryManager {
         reloadHistories()
     }
 
+    // No cleanup needs the main actor. In iOS 26.0, Swift can crash when it
+    // runs an isolated deinitializer outside a task (swiftlang/swift#88036).
+    nonisolated deinit {}
+
     private func storedHistories() -> [History] {
         guard let version: SaveDataVersion = userDefaults.loadCodable(forKey: defaultsVersionKey) else {
             return []
