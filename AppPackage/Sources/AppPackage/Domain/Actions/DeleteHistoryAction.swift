@@ -5,7 +5,7 @@ public struct DeleteHistoryAction: Sendable {
         self.execution = execution
     }
 
-    init(historyManager: any HistoryManagerProtocol) {
+    init(historyManager: HistoryManager) {
         self.init(execution: historyManager.deleteHistory)
     }
 

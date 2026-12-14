@@ -1,11 +1,13 @@
 import Foundation
 import Observation
 
+// Isolate state and operations so the class can be released outside a task.
+// On iOS 26.0, Swift can crash in an isolated deinitializer (swiftlang/swift#88036).
 @Observable
-public final class FavoriteManager: FavoriteManagerProtocol {
-    private let userDefaults: UserDefaults
+public nonisolated final class FavoriteManager: Sendable {
+    @MainActor private let userDefaults: UserDefaults
     private let favoritesKey: String
-    private var favorites: [Favorite] {
+    @MainActor private var favorites: [Favorite] {
         didSet {
             guard favorites != oldValue else { return }
             let savedFavorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
@@ -14,27 +16,31 @@ public final class FavoriteManager: FavoriteManagerProtocol {
         }
     }
 
+    @MainActor
     public init(userDefaults: UserDefaults, favoritesKey: String) {
         self.userDefaults = userDefaults
         self.favoritesKey = favoritesKey
         self.favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
     }
+}
 
-    public func reloadFavorites() {
+@MainActor
+public extension FavoriteManager {
+    func reloadFavorites() {
         favorites = userDefaults.stringArray(forKey: favoritesKey) ?? []
     }
 
-    public func getFavorites() -> [Favorite] {
+    func getFavorites() -> [Favorite] {
         favorites
     }
 
-    public func addFavorite(_ favorite: Favorite) {
+    func addFavorite(_ favorite: Favorite) {
         reloadFavorites()
         guard !favorites.contains(favorite) else { return }
         favorites.insert(favorite, at: 0)
     }
 
-    public func deleteFavorite(_ favorite: Favorite) {
+    func deleteFavorite(_ favorite: Favorite) {
         reloadFavorites()
         guard let index = favorites.firstIndex(of: favorite) else { return }
         favorites.remove(at: index)

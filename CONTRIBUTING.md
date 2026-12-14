@@ -51,8 +51,8 @@ Use separate `if` statements with early returns and a final, unindented
 ## SwiftUI dependencies
 
 Use `import SwiftUI` only in UI code. Keep models, domain logic and their
-unit tests independent of SwiftUI. Keep managers, generators, their protocols
-and other domain types in `Domain/Objects`. For example, `QRPictureGenerator`
+unit tests independent of SwiftUI. Keep managers, generators and other
+domain types in `Domain/Objects`. For example, `QRPictureGenerator`
 owns the Core Image context. The app root supplies it through
 `EnvironmentValues.qrCodeGenerator` in `UI`, and views read
 `@Environment(\.generateQRCode)` to generate a code.

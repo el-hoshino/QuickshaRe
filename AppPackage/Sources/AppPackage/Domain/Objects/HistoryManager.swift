@@ -10,21 +10,24 @@ import Observation
 
 private let defaultSuiteName: String = "group.net.crazism.QuickshaRe"
 
+// Isolate state and operations so the class can be released outside a task.
+// On iOS 26.0, Swift can crash in an isolated deinitializer (swiftlang/swift#88036).
 @Observable
-public final class HistoryManager: HistoryManagerProtocol {
+public nonisolated final class HistoryManager: Sendable {
 
     private enum SaveDataVersion: Codable {
         // swiftlint:disable:next identifier_name
         case v1
     }
 
-    private let userDefaults: UserDefaults
+    @MainActor private let userDefaults: UserDefaults
     private let defaultsVersionKey: String = "HistoryManagerDefaultsVersion"
     private let defaultsHistoryKey: String = "HistoryManagerGenerationHistory"
     private let maxHistoryCount: Int = 50
-    private var histories: [History] = []
+    @MainActor private var histories: [History] = []
 
     /// Opens the history shared by the app and its share extension.
+    @MainActor
     public convenience init() {
         guard let defaults = UserDefaults(suiteName: defaultSuiteName) else {
             assertionFailure("Failed to initialize UserDefaults with suite name \(defaultSuiteName)")
@@ -34,12 +37,16 @@ public final class HistoryManager: HistoryManagerProtocol {
         self.init(userDefaults: defaults)
     }
 
+    @MainActor
     init(userDefaults: UserDefaults) {
         self.userDefaults = userDefaults
         reloadHistories()
     }
+}
 
-    private func storedHistories() -> [History] {
+@MainActor
+private extension HistoryManager {
+    func storedHistories() -> [History] {
         guard let version: SaveDataVersion = userDefaults.loadCodable(forKey: defaultsVersionKey) else {
             return []
         }
@@ -49,7 +56,7 @@ public final class HistoryManager: HistoryManagerProtocol {
         }
     }
 
-    private func updateHistories(_ update: (inout [History]) -> Void) {
+    func updateHistories(_ update: (inout [History]) -> Void) {
         // The app can edit history while the extension waits for a provider or a new selection.
         var updated = storedHistories()
         update(&updated)
@@ -59,12 +66,15 @@ public final class HistoryManager: HistoryManagerProtocol {
         userDefaults.saveCodable(updated, forKey: defaultsHistoryKey)
         userDefaults.synchronize()
     }
+}
 
-    public func reloadHistories() {
+@MainActor
+public extension HistoryManager {
+    func reloadHistories() {
         histories = storedHistories()
     }
 
-    public func addHistory(_ history: History) {
+    func addHistory(_ history: History) {
         updateHistories { entries in
             entries.removeAll { $0 == history }
             entries.append(history)
@@ -74,19 +84,19 @@ public final class HistoryManager: HistoryManagerProtocol {
         }
     }
 
-    public func deleteHistory(_ history: History) {
+    func deleteHistory(_ history: History) {
         updateHistories { entries in
             entries.removeAll { $0 == history }
         }
     }
 
-    public func deleteAllHistories() {
+    func deleteAllHistories() {
         updateHistories { entries in
             entries.removeAll()
         }
     }
 
-    public func getHistories() -> [History] {
+    func getHistories() -> [History] {
         histories.reversed()
     }
 }

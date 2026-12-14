@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - QuickshaRe and its share extension now require iOS 26.0 or later.
 - Building QuickshaRe now requires Swift 6.2 or later. The app, share extension and `AppPackage` use `MainActor` as their default isolation.
 - `EnvironmentValues.qrCodeGenerator` now accepts a `QRPictureGenerator` instance. The `QRCodeGeneratorObject` protocol has been removed. Create and Saved use `GenerateQRCodeAction` to generate codes.
+- `EnvironmentValues._historyManager` and `EnvironmentValues._favoriteManager` now accept `HistoryManager` and `FavoriteManager` directly. The `HistoryManagerProtocol` and `FavoriteManagerProtocol` protocols have been removed.
 
 ## [1.1.0] - 2025-01-13
 
