@@ -9,5 +9,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
       - name: Verify git flow
-        run: bash .github/workflows/check-github-flow.sh ${{ github.head_ref }} ${{ github.base_ref }}
+        run: bash .github/workflows/check-github-flow.sh "$GITHUB_HEAD_REF" "$GITHUB_BASE_REF"
+      - name: Check release candidate
+        if: startsWith(github.head_ref, 'feature/bump-version-')
+        env:
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/check-release.py pr "${GITHUB_HEAD_REF#feature/bump-version-}" "$PR_SHA"
