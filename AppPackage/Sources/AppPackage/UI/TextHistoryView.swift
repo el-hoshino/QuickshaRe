@@ -13,7 +13,7 @@ public struct TextHistoryView: View {
     public var body: some View {
         QRCodeBrowser { selection in
             HistoryList(selection: selection)
-                .navigationTitle("History")
+                .navigationTitle(.module("History"))
         }
     }
 }
@@ -31,9 +31,9 @@ struct HistoryList: View {
             .overlay {
                 if histories.isEmpty {
                     ContentUnavailableView(
-                        "No history yet",
+                        .module("No history yet"),
                         systemImage: "archivebox",
-                        description: Text("Generated QR codes appear here.")
+                        description: Text(.module("Generated QR codes appear here."))
                     )
                 }
             }

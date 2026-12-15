@@ -1,0 +1,46 @@
+/* Create and preview */
+"Create" = "创建";
+"Create QR code" = "创建二维码";
+"Create\nQR code" = "创建\n二维码";
+"Share a link or text with a scan." = "扫码即可查看链接或文本。";
+"Text or URL" = "文本或URL";
+"Paste a link or type here" = "粘贴链接或直接输入";
+"Dismiss keyboard" = "收起键盘";
+"Generate QR code" = "生成二维码";
+"QR preview" = "二维码预览";
+"Your QR code will appear here" = "二维码将显示在这里";
+"Tap Generate QR code to preview it." = "轻点“生成二维码”即可预览。";
+"Back to input" = "返回编辑";
+
+/* QR code and source */
+"QR code" = "二维码";
+"URL" = "URL";
+"Text" = "文本";
+"Ready to scan" = "可以扫码了";
+"Use another device’s camera." = "请使用另一台设备的相机扫描。";
+"Point another device’s camera at the code." = "请将另一台设备的相机对准二维码。";
+"QR code unavailable" = "无法生成二维码";
+"Try a shorter link or less text." = "请换用更短的链接或精简文本。";
+
+/* History and favorites */
+"Saved" = "已保存";
+"Saved collection" = "已保存的二维码分类";
+"History" = "历史记录";
+"Favorites" = "收藏";
+"No history yet" = "暂无历史记录";
+"Generated QR codes appear here." = "生成的二维码会显示在这里。";
+"No favorites yet" = "暂无收藏";
+"Tap the star on a QR code to keep it here." = "轻点二维码页面上的星形按钮即可收藏。";
+"View History" = "查看历史记录";
+"Select a QR code" = "选择一个二维码";
+"Delete" = "删除";
+"Add to Favorites" = "添加到收藏";
+"Remove from Favorites" = "取消收藏";
+
+/* Share extension */
+"Close" = "关闭";
+"Content type" = "内容类型";
+"Scan to open the link" = "扫码打开链接";
+"Scan to read the text" = "扫码查看文本";
+"Nothing to share" = "没有可共享的内容";
+"Share a link or text to generate a QR code." = "共享链接或文本即可生成二维码。";

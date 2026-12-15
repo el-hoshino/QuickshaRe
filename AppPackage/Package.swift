@@ -5,6 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "AppPackage",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v26),
     ],

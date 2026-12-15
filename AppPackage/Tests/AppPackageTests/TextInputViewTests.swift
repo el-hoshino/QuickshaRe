@@ -19,5 +19,16 @@ class TextInputViewTests: XCTestCase {
 
         let generate = try view.find(button: "Generate QR code")
         XCTAssertTrue(generate.isDisabled())
+        _ = try view.find(text: "Share a link or text with a scan.")
+
+        let japanese = Locale(identifier: "ja")
+        _ = try view.find(button: "QRコードを作成", locale: japanese)
+        _ = try view.find(text: "テキストまたはURL", locale: japanese)
+        _ = try view.find(text: "リンクやテキストをQRコードで共有。", locale: japanese)
+
+        let mainlandChinese = Locale(identifier: "zh-Hans-CN")
+        _ = try view.find(button: "生成二维码", locale: mainlandChinese)
+        _ = try view.find(text: "文本或URL", locale: mainlandChinese)
+        _ = try view.find(text: "扫码即可查看链接或文本。", locale: mainlandChinese)
     }
 }

@@ -1,0 +1,46 @@
+/* Create and preview */
+"Create" = "Create";
+"Create QR code" = "Create QR code";
+"Create\nQR code" = "Create\nQR code";
+"Share a link or text with a scan." = "Share a link or text with a scan.";
+"Text or URL" = "Text or URL";
+"Paste a link or type here" = "Paste a link or type here";
+"Dismiss keyboard" = "Dismiss keyboard";
+"Generate QR code" = "Generate QR code";
+"QR preview" = "QR preview";
+"Your QR code will appear here" = "Your QR code will appear here";
+"Tap Generate QR code to preview it." = "Tap Generate QR code to preview it.";
+"Back to input" = "Back to input";
+
+/* QR code and source */
+"QR code" = "QR code";
+"URL" = "URL";
+"Text" = "Text";
+"Ready to scan" = "Ready to scan";
+"Use another device’s camera." = "Use another device’s camera.";
+"Point another device’s camera at the code." = "Point another device’s camera at the code.";
+"QR code unavailable" = "QR code unavailable";
+"Try a shorter link or less text." = "Try a shorter link or less text.";
+
+/* History and favorites */
+"Saved" = "Saved";
+"Saved collection" = "Saved collection";
+"History" = "History";
+"Favorites" = "Favorites";
+"No history yet" = "No history yet";
+"Generated QR codes appear here." = "Generated QR codes appear here.";
+"No favorites yet" = "No favorites yet";
+"Tap the star on a QR code to keep it here." = "Tap the star on a QR code to keep it here.";
+"View History" = "View History";
+"Select a QR code" = "Select a QR code";
+"Delete" = "Delete";
+"Add to Favorites" = "Add to Favorites";
+"Remove from Favorites" = "Remove from Favorites";
+
+/* Share extension */
+"Close" = "Close";
+"Content type" = "Content type";
+"Scan to open the link" = "Scan to open the link";
+"Scan to read the text" = "Scan to read the text";
+"Nothing to share" = "Nothing to share";
+"Share a link or text to generate a QR code." = "Share a link or text to generate a QR code.";

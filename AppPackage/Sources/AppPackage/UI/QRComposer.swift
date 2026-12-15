@@ -95,10 +95,10 @@ private struct GenerateButton: View {
         Button(action: action) {
             if usesSymbol {
                 Image(systemName: "qrcode")
-                    .accessibilityLabel("Generate QR code")
+                    .accessibilityLabel(.module("Generate QR code"))
                     .frame(minWidth: 44, minHeight: 44)
             } else {
-                Text("Generate QR code")
+                Text(.module("Generate QR code"))
                     .fontWeight(.semibold)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -117,8 +117,8 @@ private struct CreateHeading: View {
     @ScaledMetric(relativeTo: .largeTitle) private var headlineSize: CGFloat = 43
     var isInline: Bool
 
-    private var title: LocalizedStringKey {
-        isInline ? "Create QR code" : "Create\nQR code"
+    private var title: LocalizedStringResource {
+        isInline ? .module("Create QR code") : .module("Create\nQR code")
     }
 
     var body: some View {
@@ -128,7 +128,7 @@ private struct CreateHeading: View {
                 Text(title)
                     .font(.system(size: headlineSize, weight: .bold))
                     .accessibilityAddTraits(.isHeader)
-                Text("Share a link or text with a scan.")
+                Text(.module("Share a link or text with a scan."))
                     .foregroundStyle(.secondary)
             }
         }
@@ -167,7 +167,7 @@ private struct DraftHeader: View {
         Button {
             isEditing = false
         } label: {
-            Label("Dismiss keyboard", systemImage: "keyboard.chevron.compact.down")
+            Label(.module("Dismiss keyboard"), systemImage: "keyboard.chevron.compact.down")
                 .labelStyle(.iconOnly)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
@@ -182,7 +182,7 @@ private struct DraftHeader: View {
 
         layout {
             if showsTitle {
-                Text("Text or URL")
+                Text(.module("Text or URL"))
                     .font(.headline)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -209,14 +209,14 @@ private struct DraftField: View {
     var body: some View {
         TextEditor(text: $text)
             .focused($isEditing)
-            .accessibilityLabel("Text or URL")
+            .accessibilityLabel(.module("Text or URL"))
             .accessibilityIdentifier("qr-input")
             .scrollContentBackground(.hidden)
             .padding(8)
             .background(Color.qrPanel, in: .rect(cornerRadius: 14))
             .overlay(alignment: .topLeading) {
                 if text.isEmpty && !dynamicTypeSize.isAccessibilitySize {
-                    Text("Paste a link or type here")
+                    Text(.module("Paste a link or type here"))
                         .foregroundStyle(.secondary)
                         .padding(.top, 16)
                         .padding(.leading, 14)

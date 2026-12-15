@@ -94,8 +94,19 @@ private struct CreationLayout: Layout {
 
 private struct QRPreview: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize: DynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var heightWithInstructions: CGFloat = 300
     var result: GenerationResult?
     var showsPayload: Bool
+
+    private var showsInstructions: Bool {
+        !dynamicTypeSize.isAccessibilitySize
+    }
+
+    private var title: LocalizedStringResource {
+        showsInstructions
+            ? .module("Your QR code will appear here")
+            : .module("QR preview")
+    }
 
     var body: some View {
         if let result {
@@ -104,11 +115,14 @@ private struct QRPreview: View {
             )
         } else {
             ContentUnavailableView(
-                dynamicTypeSize.isAccessibilitySize ? "QR preview" : "Your QR code will appear here",
+                title,
                 systemImage: "qrcode",
-                description: dynamicTypeSize.isAccessibilitySize ? nil : Text("Tap Generate QR code to preview it.")
+                description: showsInstructions ? Text(.module("Tap Generate QR code to preview it.")) : nil
             )
-            .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? 548 : 344, maxHeight: 300)
+            .frame(
+                maxWidth: showsInstructions ? 344 : 548,
+                maxHeight: showsInstructions ? heightWithInstructions : 300
+            )
             .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -122,7 +136,7 @@ private struct QRResultScreen: View {
 
     var body: some View {
         QRCodeImageView(content: result.text, picture: result.picture)
-            .navigationTitle("QR code")
+            .navigationTitle(.module("QR code"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.visible, for: .navigationBar)
             .toolbar(.hidden, for: .tabBar)
@@ -130,7 +144,7 @@ private struct QRResultScreen: View {
                 Button {
                     dismiss()
                 } label: {
-                    Label("Back to input", systemImage: "arrow.backward")
+                    Label(.module("Back to input"), systemImage: "arrow.backward")
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity, minHeight: 36)
                 }

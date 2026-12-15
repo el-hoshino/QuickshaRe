@@ -6,10 +6,10 @@ struct QRPayload: Hashable {
         case url
         case text
 
-        var title: LocalizedStringKey {
+        var title: LocalizedStringResource {
             switch self {
-            case .url: "URL"
-            case .text: "Text"
+            case .url: .module("URL")
+            case .text: .module("Text")
             }
         }
 
@@ -67,7 +67,7 @@ struct QRBrand: View {
         HStack(spacing: 9) {
             Image("QRBrand", bundle: .module)
                 .accessibilityHidden(true)
-            Text("QuickshaRe")
+            Text(verbatim: "QuickshaRe")
                 .font(.headline)
         }
         .accessibilityElement(children: .combine)
@@ -116,9 +116,9 @@ struct QRPayloadCard: View {
 struct QRCodeUnavailableView: View {
     var body: some View {
         ContentUnavailableView(
-            "QR code unavailable",
+            .module("QR code unavailable"),
             systemImage: "exclamationmark.triangle",
-            description: Text("Try a shorter link or less text.")
+            description: Text(.module("Try a shorter link or less text."))
         )
         .frame(minHeight: 242)
     }
@@ -141,7 +141,7 @@ struct QRScanCard: View {
                 RoundedRectangle(cornerRadius: 18)
                     .strokeBorder(Color(uiColor: .separator).opacity(0.35))
             }
-            .accessibilityLabel("QR code")
+            .accessibilityLabel(.module("QR code"))
             .accessibilityIdentifier("QR Image")
     }
 }
