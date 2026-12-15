@@ -70,6 +70,7 @@
 		79DB0FBD23CA06430040E275 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		91FE62BF2F0020000000C003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		91FE62BF2F0020000000C004 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		91FE62BF2F0020000000C005 /* zh-Hans-CN */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans-CN"; path = "zh-Hans-CN.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		BF7AB87825AC6588006DEE77 /* QuickshaReApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QuickshaReApp.swift; sourceTree = "<group>"; };
 		BFEB49DB29719CCC00B6EC94 /* AppPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = AppPackage; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -269,6 +270,7 @@
 			knownRegions = (
 				en,
 				ja,
+				"zh-Hans-CN",
 				Base,
 			);
 			mainGroup = 797AF63823A7E0C800E41949;
@@ -390,6 +392,7 @@
 			children = (
 				91FE62BF2F0020000000C003 /* en */,
 				91FE62BF2F0020000000C004 /* ja */,
+				91FE62BF2F0020000000C005 /* zh-Hans-CN */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

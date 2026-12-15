@@ -5,6 +5,7 @@ import XCTest
 @MainActor
 final class ShareQRCodeViewTests: XCTestCase {
     private let japanese: Locale = Locale(identifier: "ja")
+    private let mainlandChinese: Locale = Locale(identifier: "zh-Hans-CN")
 
     func testScanHeadingUsesTheSharedContentTypeEvenForIdenticalValues() throws {
         let url = try XCTUnwrap(URL(string: "https://example.com/History?q=%E6%97%A5%E6%9C%AC&lang=en"))
@@ -19,8 +20,12 @@ final class ShareQRCodeViewTests: XCTestCase {
 
         _ = try linkView.find(text: "スキャンしてリンクを開く", locale: japanese)
         _ = try textView.find(text: "スキャンしてテキストを読む", locale: japanese)
-        _ = try linkView.find(text: url.absoluteString, locale: japanese)
-        _ = try textView.find(text: url.absoluteString, locale: japanese)
+        _ = try linkView.find(text: "扫码打开链接", locale: mainlandChinese)
+        _ = try textView.find(text: "扫码查看文本", locale: mainlandChinese)
+        for locale in [japanese, mainlandChinese] {
+            _ = try linkView.find(text: url.absoluteString, locale: locale)
+            _ = try textView.find(text: url.absoluteString, locale: locale)
+        }
     }
 
     func testSharedTextMatchingALocalizationKeyIsDisplayedVerbatim() throws {
@@ -30,17 +35,24 @@ final class ShareQRCodeViewTests: XCTestCase {
         let view = try ShareQRCodeView(items: [item], onClose: {}).inspect()
         _ = try view.find(text: "テキスト", locale: japanese)
         _ = try view.find(text: text, locale: japanese)
+        _ = try view.find(text: "文本", locale: mainlandChinese)
+        _ = try view.find(text: text, locale: mainlandChinese)
     }
 
-    func testJapaneseMessagesDistinguishEmptyInputFromEncodingFailure() throws {
+    func testLocalizedMessagesDistinguishEmptyInputFromEncodingFailure() throws {
         let empty = try ShareQRCodeView(items: [], onClose: {}).inspect()
         _ = try empty.find(text: "共有できる項目がありません", locale: japanese)
         _ = try empty.find(text: "リンクまたはテキストを共有すると、QRコードを作成できます。", locale: japanese)
+        _ = try empty.find(text: "没有可共享的内容", locale: mainlandChinese)
+        _ = try empty.find(text: "共享链接或文本即可生成二维码。", locale: mainlandChinese)
 
         let item = ShareQRCodeView.Item(content: .text("Text"), picture: nil)
         let failed = try ShareQRCodeView(items: [item], onClose: {}).inspect()
         _ = try failed.find(text: "QRコードを作成できません", locale: japanese)
         _ = try failed.find(text: "リンクやテキストを短くしてみてください。", locale: japanese)
         _ = try failed.find(text: "Text", locale: japanese)
+        _ = try failed.find(text: "无法生成二维码", locale: mainlandChinese)
+        _ = try failed.find(text: "请换用较短的链接或精简文本。", locale: mainlandChinese)
+        _ = try failed.find(text: "Text", locale: mainlandChinese)
     }
 }

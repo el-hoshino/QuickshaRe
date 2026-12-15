@@ -13,7 +13,7 @@ import CoreImage
 @MainActor
 final class QRPictureGeneratorTests: XCTestCase {
     func testPictureGeneration() throws {
-        let message = "History\n東口で待ち合わせ"
+        let message = "History\n東口で待ち合わせ\n东门见"
         let generator = QRPictureGenerator()
         let picture = try XCTUnwrap(generator.qrPicture(for: message))
         let image = picture.uiImage

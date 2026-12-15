@@ -23,5 +23,9 @@ class TextInputViewTests: XCTestCase {
         let japanese = Locale(identifier: "ja")
         _ = try view.find(button: "QRコードを作成", locale: japanese)
         _ = try view.find(text: "テキストまたはURL", locale: japanese)
+
+        let mainlandChinese = Locale(identifier: "zh-Hans-CN")
+        _ = try view.find(button: "生成二维码", locale: mainlandChinese)
+        _ = try view.find(text: "文本或URL", locale: mainlandChinese)
     }
 }

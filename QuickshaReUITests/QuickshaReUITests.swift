@@ -62,6 +62,43 @@ class QuickshaReUITests: XCTestCase {
         try assertQRCode(in: fallback.screenshot(), contains: message)
     }
 
+    func testMainlandChineseComposerAndHistoryPreservePastedText() throws {
+        let app = makeApp(language: "zh-Hans-CN", contentSize: .extraExtraExtraLarge)
+        app.launchArguments += ["-AppleLocale", "zh_CN", "-FavoriteQRContents", "()"]
+        app.launch()
+
+        let input = app.textViews["qr-input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertEqual(input.label, "文本或URL")
+        let generate = app.buttons["generate-qr"]
+        XCTAssertEqual(generate.label, "生成二维码")
+        attachScreenshot(named: "Chinese composer", of: app)
+
+        let message = "东门见\nHistory"
+        paste(message, in: app, buttonTitle: "粘贴")
+        generate.tap()
+        let code = app.images["QR Image"]
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
+        XCTAssertEqual(code.label, "二维码")
+        XCTAssertTrue(app.staticTexts["可以扫码了"].exists)
+        XCTAssertTrue(app.staticTexts[message].exists)
+        XCTAssertTrue(app.buttons["添加到收藏"].exists)
+        try assertQRCode(in: app.screenshot(), contains: message)
+        attachScreenshot(named: "Chinese result", of: app)
+
+        if !input.exists || !input.isHittable {
+            app.buttons["返回编辑"].tap()
+        }
+        openSaved(in: app, title: "已保存")
+        XCTAssertTrue(app.staticTexts["东门见"].waitForExistence(timeout: 5))
+        app.buttons["收藏"].tap()
+        XCTAssertTrue(app.staticTexts["暂无收藏"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "Chinese empty favorites", of: app)
+        app.buttons["查看历史记录"].tap()
+        XCTAssertTrue(app.buttons["历史记录"].isSelected)
+        XCTAssertTrue(app.staticTexts["东门见"].exists)
+    }
+
     func testDraftKeepsFocusWhenKeyboardAppears() {
         let app = makeApp()
         app.launch()
@@ -105,19 +142,9 @@ class QuickshaReUITests: XCTestCase {
         let generate = app.buttons["generate-qr"]
         XCTAssertTrue(input.waitForExistence(timeout: 5))
 
-        func paste(_ text: String) {
-            UIPasteboard.general.setItems(
-                [[UTType.utf8PlainText.identifier: text]],
-                options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)]
-            )
-            app.buttons["Paste"].tap()
-            let populated = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: input)
-            XCTAssertEqual(XCTWaiter.wait(for: [populated], timeout: 5), .completed)
-        }
-
         let title = "Long note \(UUID())"
         let draft = title + "\n" + String(repeating: "Meet at the east entrance. ", count: 150)
-        paste(draft)
+        paste(draft, in: app)
         generate.tap()
 
         let error = app.staticTexts["QR code unavailable"]
@@ -136,7 +163,7 @@ class QuickshaReUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts[title].exists)
         app.buttons["Create"].tap()
         XCTAssertTrue(input.waitForExistence(timeout: 5))
-        paste("Short note")
+        paste("Short note", in: app)
         generate.tap()
         XCTAssertTrue(app.images["QR Image"].waitForExistence(timeout: 5))
         XCTAssertFalse(error.exists)
@@ -347,6 +374,19 @@ class QuickshaReUITests: XCTestCase {
         attachScreenshot(named: "URL result", of: app)
     }
 
+    private func paste(_ text: String, in app: XCUIApplication, buttonTitle: String = "Paste") {
+        UIPasteboard.general.setItems(
+            [[UTType.utf8PlainText.identifier: text]],
+            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)]
+        )
+        app.buttons[buttonTitle].tap()
+        let populated = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", text),
+            object: app.textViews["qr-input"]
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [populated], timeout: 5), .completed)
+    }
+
     private func assertQRCode(
         in screenshot: XCUIScreenshot,
         contains message: String,
@@ -391,27 +431,27 @@ class QuickshaReUITests: XCTestCase {
             XCTAssertTrue(address.waitForExistence(timeout: 10))
             address.press(forDuration: 0.7)
             let shareAction = safari.buttons.matching(
-                NSPredicate(format: "label IN %@", ["Share", "共有"])
+                NSPredicate(format: "label IN %@", ["Share", "共有", "共享"])
             ).firstMatch
             XCTAssertTrue(shareAction.waitForExistence(timeout: 5))
             shareAction.tap()
         }
 
         let shareAction = safari.descendants(matching: .any).matching(
-            NSPredicate(format: "label IN %@", ["QuickshaRe", "Share via QR", "QRコードで共有"])
+            NSPredicate(format: "label IN %@", ["QuickshaRe", "Share via QR", "QRコードで共有", "通过二维码共享"])
         ).firstMatch
         XCTAssertTrue(shareAction.waitForExistence(timeout: 5))
         shareAction.tap()
 
         let result = safari.staticTexts.matching(
-            NSPredicate(format: "label IN %@", ["Scan to open the link", "スキャンしてリンクを開く"])
+            NSPredicate(format: "label IN %@", ["Scan to open the link", "スキャンしてリンクを開く", "扫码打开链接"])
         ).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 10))
         XCTAssertTrue(safari.staticTexts[url.absoluteString].exists)
         XCTAssertTrue(safari.images["QR Image"].exists)
         try assertQRCode(in: safari.screenshot(), contains: url.absoluteString)
         attachScreenshot(named: "Safari share extension", of: safari)
-        safari.buttons.matching(NSPredicate(format: "label IN %@", ["Close", "閉じる"])).firstMatch.tap()
+        safari.buttons.matching(NSPredicate(format: "label IN %@", ["Close", "閉じる", "关闭"])).firstMatch.tap()
         XCTAssertTrue(result.waitForNonExistence(timeout: 5))
 
         let app = makeApp()
