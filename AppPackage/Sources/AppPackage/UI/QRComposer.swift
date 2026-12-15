@@ -128,7 +128,7 @@ private struct CreateHeading: View {
                 Text(title)
                     .font(.system(size: headlineSize, weight: .bold))
                     .accessibilityAddTraits(.isHeader)
-                Text(.module("Share a link or text as a QR code."))
+                Text(.module("Share a link or text with a scan."))
                     .foregroundStyle(.secondary)
             }
         }
