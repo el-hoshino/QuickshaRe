@@ -95,17 +95,19 @@ private struct ScanHeading: View {
     var isInline: Bool
     var isShort: Bool
 
-    private var instructions: LocalizedStringKey {
-        isInline ? "Use another device’s camera." : "Point another device’s camera at the code."
+    private var instructions: LocalizedStringResource {
+        isInline
+            ? .module("Use another device’s camera.")
+            : .module("Point another device’s camera at the code.")
     }
 
     var body: some View {
         let compact = isShort || dynamicTypeSize.isAccessibilitySize
         VStack(spacing: 6) {
-            Text("Ready to scan", bundle: .module)
+            Text(.module("Ready to scan"))
                 .font(compact ? .title3.bold() : .title.bold())
             if !compact {
-                Text(instructions, bundle: .module)
+                Text(instructions)
                     .foregroundStyle(.secondary)
             }
         }
@@ -125,8 +127,8 @@ struct QRFavoriteButton: View {
         if let favorites {
             let isFavorite = favorites.contains(content)
             let title: LocalizedStringResource = isFavorite
-                ? .init("Remove from Favorites", bundle: .module)
-                : .init("Add to Favorites", bundle: .module)
+                ? .module("Remove from Favorites")
+                : .module("Add to Favorites")
 
             Button {
                 if isFavorite {

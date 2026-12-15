@@ -86,7 +86,10 @@ class QuickshaReUITests: XCTestCase {
         try assertQRCode(in: app.screenshot(), contains: message)
         attachScreenshot(named: "Chinese result", of: app)
 
-        if !input.exists || !input.isHittable {
+        if input.exists && input.isHittable {
+            XCTAssertTrue(app.staticTexts["请使用另一台设备的相机扫描。"].exists)
+        } else {
+            XCTAssertTrue(app.staticTexts["请将另一台设备的相机对准二维码。"].exists)
             app.buttons["返回编辑"].tap()
         }
         openSaved(in: app, title: "已保存")

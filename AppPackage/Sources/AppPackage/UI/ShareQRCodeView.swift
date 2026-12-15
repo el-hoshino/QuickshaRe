@@ -54,7 +54,7 @@ public struct ShareQRCodeView: View {
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: onClose) {
-                        Label(.init("Close", bundle: .module), systemImage: "xmark")
+                        Label(.module("Close"), systemImage: "xmark")
                             .labelStyle(.iconOnly)
                     }
                 }
@@ -67,19 +67,16 @@ public struct ShareQRCodeView: View {
     @ViewBuilder private func content(for items: [Item]) -> some View {
         if let selected = items.first(where: { $0.payload == selection }) ?? items.first {
             if items.count > 1 {
-                Picker(
-                    .init("Content type", bundle: .module),
-                    selection: selectedPayload(defaultingTo: selected.payload)
-                ) {
+                Picker(.module("Content type"), selection: selectedPayload(defaultingTo: selected.payload)) {
                     ForEach(items, id: \.payload) { item in
-                        Text(item.payload.kind.title, bundle: .module).tag(item.payload)
+                        Text(item.payload.kind.title).tag(item.payload)
                     }
                 }
                 .pickerStyle(.segmented)
             }
 
             if let picture = selected.picture {
-                Text(selected.payload.kind.scanHeading, bundle: .module)
+                Text(selected.payload.kind.scanHeading)
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
@@ -94,9 +91,9 @@ public struct ShareQRCodeView: View {
             QRPayloadCard(payload: selected.payload)
         } else {
             ContentUnavailableView(
-                .init("Nothing to share", bundle: .module),
+                .module("Nothing to share"),
                 systemImage: "qrcode",
-                description: Text("Share a link or text to generate a QR code.", bundle: .module)
+                description: Text(.module("Share a link or text to generate a QR code."))
             )
         }
     }
@@ -111,10 +108,10 @@ public struct ShareQRCodeView: View {
 }
 
 private extension QRPayload.Kind {
-    var scanHeading: LocalizedStringKey {
+    var scanHeading: LocalizedStringResource {
         switch self {
-        case .url: "Scan to open the link"
-        case .text: "Scan to read the text"
+        case .url: .module("Scan to open the link")
+        case .text: .module("Scan to read the text")
         }
     }
 }

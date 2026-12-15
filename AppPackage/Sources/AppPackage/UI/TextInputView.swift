@@ -104,8 +104,8 @@ private struct QRPreview: View {
 
     private var title: LocalizedStringResource {
         showsInstructions
-            ? .init("Your QR code will appear here", bundle: .module)
-            : .init("QR preview", bundle: .module)
+            ? .module("Your QR code will appear here")
+            : .module("QR preview")
     }
 
     var body: some View {
@@ -117,7 +117,7 @@ private struct QRPreview: View {
             ContentUnavailableView(
                 title,
                 systemImage: "qrcode",
-                description: showsInstructions ? Text("Tap Generate QR code to preview it.", bundle: .module) : nil
+                description: showsInstructions ? Text(.module("Tap Generate QR code to preview it.")) : nil
             )
             .frame(
                 maxWidth: showsInstructions ? 344 : 548,
@@ -136,7 +136,7 @@ private struct QRResultScreen: View {
 
     var body: some View {
         QRCodeImageView(content: result.text, picture: result.picture)
-            .navigationTitle(Text("QR code", bundle: .module))
+            .navigationTitle(.module("QR code"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.visible, for: .navigationBar)
             .toolbar(.hidden, for: .tabBar)
@@ -144,7 +144,7 @@ private struct QRResultScreen: View {
                 Button {
                     dismiss()
                 } label: {
-                    Label(.init("Back to input", bundle: .module), systemImage: "arrow.backward")
+                    Label(.module("Back to input"), systemImage: "arrow.backward")
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity, minHeight: 36)
                 }

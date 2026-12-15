@@ -52,7 +52,7 @@ final class ShareQRCodeViewTests: XCTestCase {
         _ = try failed.find(text: "リンクやテキストを短くしてみてください。", locale: japanese)
         _ = try failed.find(text: "Text", locale: japanese)
         _ = try failed.find(text: "无法生成二维码", locale: mainlandChinese)
-        _ = try failed.find(text: "请换用较短的链接或精简文本。", locale: mainlandChinese)
+        _ = try failed.find(text: "请换用更短的链接或精简文本。", locale: mainlandChinese)
         _ = try failed.find(text: "Text", locale: mainlandChinese)
     }
 }
