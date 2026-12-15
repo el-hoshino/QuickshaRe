@@ -29,6 +29,6 @@ class TextInputViewTests: XCTestCase {
         let mainlandChinese = Locale(identifier: "zh-Hans-CN")
         _ = try view.find(button: "生成二维码", locale: mainlandChinese)
         _ = try view.find(text: "文本或URL", locale: mainlandChinese)
-        _ = try view.find(text: "通过二维码共享链接或文本。", locale: mainlandChinese)
+        _ = try view.find(text: "让对方扫码查看链接或文本。", locale: mainlandChinese)
     }
 }

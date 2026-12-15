@@ -72,6 +72,7 @@ class QuickshaReUITests: XCTestCase {
         XCTAssertEqual(input.label, "文本或URL")
         let generate = app.buttons["generate-qr"]
         XCTAssertEqual(generate.label, "生成二维码")
+        XCTAssertTrue(app.staticTexts["让对方扫码查看链接或文本。"].exists)
         attachScreenshot(named: "Chinese composer", of: app)
 
         let message = "东门见\nHistory"
