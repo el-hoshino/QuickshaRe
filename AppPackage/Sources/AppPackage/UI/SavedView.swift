@@ -25,9 +25,9 @@ struct SavedView: View {
         QRCodeBrowser { selection in
             VStack(spacing: 12) {
                 if isHistoryAvailable && isFavoritesAvailable {
-                    Picker("Saved collection", selection: $collection) {
-                        Text("History").tag(SavedCollection.history)
-                        Text("Favorites").tag(SavedCollection.favorites)
+                    Picker(.init("Saved collection", bundle: .module), selection: $collection) {
+                        Text("History", bundle: .module).tag(SavedCollection.history)
+                        Text("Favorites", bundle: .module).tag(SavedCollection.favorites)
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 24)
@@ -43,7 +43,7 @@ struct SavedView: View {
                     )
                 }
             }
-            .navigationTitle("Saved")
+            .navigationTitle(Text("Saved", bundle: .module))
             .onChange(of: activeCollection) {
                 selection.wrappedValue = nil
             }
@@ -66,12 +66,12 @@ private struct FavoritesList: View {
         .overlay {
             if favorites?.isEmpty == true {
                 ContentUnavailableView {
-                    Label("No favorites yet", systemImage: "star")
+                    Label(.init("No favorites yet", bundle: .module), systemImage: "star")
                 } description: {
-                    Text("Tap the star on a QR code to keep it here.")
+                    Text("Tap the star on a QR code to keep it here.", bundle: .module)
                 } actions: {
                     if let onShowHistory {
-                        Button("View History", action: onShowHistory)
+                        Button(.init("View History", bundle: .module), action: onShowHistory)
                     }
                 }
             }

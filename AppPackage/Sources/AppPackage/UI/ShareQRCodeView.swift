@@ -54,7 +54,7 @@ public struct ShareQRCodeView: View {
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: onClose) {
-                        Label("Close", systemImage: "xmark")
+                        Label(.init("Close", bundle: .module), systemImage: "xmark")
                             .labelStyle(.iconOnly)
                     }
                 }
@@ -67,16 +67,19 @@ public struct ShareQRCodeView: View {
     @ViewBuilder private func content(for items: [Item]) -> some View {
         if let selected = items.first(where: { $0.payload == selection }) ?? items.first {
             if items.count > 1 {
-                Picker("Content type", selection: selectedPayload(defaultingTo: selected.payload)) {
+                Picker(
+                    .init("Content type", bundle: .module),
+                    selection: selectedPayload(defaultingTo: selected.payload)
+                ) {
                     ForEach(items, id: \.payload) { item in
-                        Text(item.payload.kind.title).tag(item.payload)
+                        Text(item.payload.kind.title, bundle: .module).tag(item.payload)
                     }
                 }
                 .pickerStyle(.segmented)
             }
 
             if let picture = selected.picture {
-                Text(selected.payload.kind.scanHeading)
+                Text(selected.payload.kind.scanHeading, bundle: .module)
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
@@ -91,9 +94,9 @@ public struct ShareQRCodeView: View {
             QRPayloadCard(payload: selected.payload)
         } else {
             ContentUnavailableView(
-                "Nothing to share",
+                .init("Nothing to share", bundle: .module),
                 systemImage: "qrcode",
-                description: Text("Share a link or text to generate a QR code.")
+                description: Text("Share a link or text to generate a QR code.", bundle: .module)
             )
         }
     }

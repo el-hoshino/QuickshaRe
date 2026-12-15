@@ -102,10 +102,10 @@ private struct ScanHeading: View {
     var body: some View {
         let compact = isShort || dynamicTypeSize.isAccessibilitySize
         VStack(spacing: 6) {
-            Text("Ready to scan")
+            Text("Ready to scan", bundle: .module)
                 .font(compact ? .title3.bold() : .title.bold())
             if !compact {
-                Text(instructions)
+                Text(instructions, bundle: .module)
                     .foregroundStyle(.secondary)
             }
         }
@@ -124,7 +124,9 @@ struct QRFavoriteButton: View {
     var body: some View {
         if let favorites {
             let isFavorite = favorites.contains(content)
-            let title: LocalizedStringKey = isFavorite ? "Remove from Favorites" : "Add to Favorites"
+            let title: LocalizedStringResource = isFavorite
+                ? .init("Remove from Favorites", bundle: .module)
+                : .init("Add to Favorites", bundle: .module)
 
             Button {
                 if isFavorite {

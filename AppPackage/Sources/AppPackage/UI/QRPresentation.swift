@@ -67,7 +67,7 @@ struct QRBrand: View {
         HStack(spacing: 9) {
             Image("QRBrand", bundle: .module)
                 .accessibilityHidden(true)
-            Text("QuickshaRe")
+            Text(verbatim: "QuickshaRe")
                 .font(.headline)
         }
         .accessibilityElement(children: .combine)
@@ -95,7 +95,7 @@ struct QRPayloadCard: View {
         HStack(alignment: .center, spacing: 12) {
             QRPayloadIcon(kind: payload.kind)
             VStack(alignment: .leading, spacing: 4) {
-                Text(payload.kind.title)
+                Text(payload.kind.title, bundle: .module)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Text(verbatim: payload.text)
@@ -116,9 +116,9 @@ struct QRPayloadCard: View {
 struct QRCodeUnavailableView: View {
     var body: some View {
         ContentUnavailableView(
-            "QR code unavailable",
+            .init("QR code unavailable", bundle: .module),
             systemImage: "exclamationmark.triangle",
-            description: Text("Try a shorter link or less text.")
+            description: Text("Try a shorter link or less text.", bundle: .module)
         )
         .frame(minHeight: 242)
     }
@@ -141,7 +141,7 @@ struct QRScanCard: View {
                 RoundedRectangle(cornerRadius: 18)
                     .strokeBorder(Color(uiColor: .separator).opacity(0.35))
             }
-            .accessibilityLabel("QR code")
+            .accessibilityLabel(Text("QR code", bundle: .module))
             .accessibilityIdentifier("QR Image")
     }
 }

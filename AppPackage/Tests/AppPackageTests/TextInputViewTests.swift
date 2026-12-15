@@ -19,5 +19,9 @@ class TextInputViewTests: XCTestCase {
 
         let generate = try view.find(button: "Generate QR code")
         XCTAssertTrue(generate.isDisabled())
+
+        let japanese = Locale(identifier: "ja")
+        _ = try view.find(button: "QRコードを作成", locale: japanese)
+        _ = try view.find(text: "テキストまたはURL", locale: japanese)
     }
 }

@@ -1,0 +1,46 @@
+/* Create and preview */
+"Create" = "作成";
+"Create QR code" = "QRコード作成";
+"Create\nQR code" = "QRコード\n作成";
+"Share a link or text with a scan." = "スキャンでリンクやテキストを共有。";
+"Text or URL" = "テキストまたはURL";
+"Paste a link or type here" = "ペーストまたは直接入力";
+"Dismiss keyboard" = "キーボードを閉じる";
+"Generate QR code" = "QRコードを作成";
+"QR preview" = "QRプレビュー";
+"Your QR code will appear here" = "ここにQRコードが表示されます";
+"Tap Generate QR code to preview it." = "“QRコードを作成”をタップしてプレビューします。";
+"Back to input" = "入力に戻る";
+
+/* QR code and source */
+"QR code" = "QRコード";
+"URL" = "URL";
+"Text" = "テキスト";
+"Ready to scan" = "スキャンできます";
+"Use another device’s camera." = "別のデバイスのカメラを使ってください。";
+"Point another device’s camera at the code." = "別のデバイスのカメラをQRコードに向けてください。";
+"QR code unavailable" = "QRコードを作成できません";
+"Try a shorter link or less text." = "リンクやテキストを短くしてみてください。";
+
+/* History and favorites */
+"Saved" = "保存済み";
+"Saved collection" = "表示するリスト";
+"History" = "履歴";
+"Favorites" = "お気に入り";
+"No history yet" = "履歴はまだありません";
+"Generated QR codes appear here." = "作成したQRコードがここに表示されます。";
+"No favorites yet" = "お気に入りはまだありません";
+"Tap the star on a QR code to keep it here." = "QRコードの画面で星をタップすると、お気に入りに追加できます。";
+"View History" = "履歴を表示";
+"Select a QR code" = "QRコードを選択";
+"Delete" = "削除";
+"Add to Favorites" = "お気に入りに追加";
+"Remove from Favorites" = "お気に入りから削除";
+
+/* Share extension */
+"Close" = "閉じる";
+"Content type" = "共有する内容の種類";
+"Scan to open the link" = "スキャンしてリンクを開く";
+"Scan to read the text" = "スキャンしてテキストを読む";
+"Nothing to share" = "共有できる項目がありません";
+"Share a link or text to generate a QR code." = "リンクまたはテキストを共有すると、QRコードを作成できます。";

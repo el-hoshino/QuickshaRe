@@ -14,6 +14,7 @@
 		797AF66723A7E0CB00E41949 /* QuickshaReUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 797AF66623A7E0CB00E41949 /* QuickshaReUITests.swift */; };
 		79DB0FB923CA06430040E275 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79DB0FB823CA06430040E275 /* ShareViewController.swift */; };
 		79DB0FBC23CA06430040E275 /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 79DB0FBA23CA06430040E275 /* MainInterface.storyboard */; };
+		91FE62BF2F0020000000C001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 91FE62BF2F0020000000C002 /* InfoPlist.strings */; };
 		79DB0FC023CA06430040E275 /* ShareMenu.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 79DB0FB623CA06430040E275 /* ShareMenu.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BF07581D2971A25B00FA06BB /* AppPackage in Frameworks */ = {isa = PBXBuildFile; productRef = BF07581C2971A25B00FA06BB /* AppPackage */; };
 		BF07581F2971A26300FA06BB /* AppPackage in Frameworks */ = {isa = PBXBuildFile; productRef = BF07581E2971A26300FA06BB /* AppPackage */; };
@@ -67,6 +68,8 @@
 		79DB0FB823CA06430040E275 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		79DB0FBB23CA06430040E275 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/MainInterface.storyboard; sourceTree = "<group>"; };
 		79DB0FBD23CA06430040E275 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		91FE62BF2F0020000000C003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		91FE62BF2F0020000000C004 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		BF7AB87825AC6588006DEE77 /* QuickshaReApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QuickshaReApp.swift; sourceTree = "<group>"; };
 		BFEB49DB29719CCC00B6EC94 /* AppPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = AppPackage; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -167,6 +170,7 @@
 				79DB0FB823CA06430040E275 /* ShareViewController.swift */,
 				79DB0FBA23CA06430040E275 /* MainInterface.storyboard */,
 				79DB0FBD23CA06430040E275 /* Info.plist */,
+				91FE62BF2F0020000000C002 /* InfoPlist.strings */,
 			);
 			path = ShareMenu;
 			sourceTree = "<group>";
@@ -264,6 +268,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ja,
 				Base,
 			);
 			mainGroup = 797AF63823A7E0C800E41949;
@@ -302,6 +307,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				79DB0FBC23CA06430040E275 /* MainInterface.storyboard in Resources */,
+				91FE62BF2F0020000000C001 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -377,6 +383,15 @@
 				79DB0FBB23CA06430040E275 /* Base */,
 			);
 			name = MainInterface.storyboard;
+			sourceTree = "<group>";
+		};
+		91FE62BF2F0020000000C002 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				91FE62BF2F0020000000C003 /* en */,
+				91FE62BF2F0020000000C004 /* ja */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

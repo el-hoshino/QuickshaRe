@@ -13,7 +13,7 @@ import CoreImage
 @MainActor
 final class QRPictureGeneratorTests: XCTestCase {
     func testPictureGeneration() throws {
-        let message = "abc"
+        let message = "History\n東口で待ち合わせ"
         let generator = QRPictureGenerator()
         let picture = try XCTUnwrap(generator.qrPicture(for: message))
         let image = picture.uiImage
@@ -22,7 +22,8 @@ final class QRPictureGeneratorTests: XCTestCase {
         let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil))
         let features = detector.features(in: try XCTUnwrap(CIImage(image: image)))
         let code = try XCTUnwrap(features.first as? CIQRCodeFeature)
-        XCTAssertEqual(code.messageString, message)
+        let decoded = try XCTUnwrap(code.messageString)
+        XCTAssertEqual(Array(decoded.utf8), Array(message.utf8))
     }
 
     func testPayloadBeyondQRCapacityReturnsNil() {

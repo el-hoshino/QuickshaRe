@@ -21,11 +21,11 @@ public struct AppRootView: View {
 
     public var body: some View {
         TabView {
-            Tab("Create", systemImage: "qrcode") {
+            Tab(.init("Create", bundle: .module), systemImage: "qrcode") {
                 TextInputView()
             }
             if isHistoryAvailable || isFavoritesAvailable {
-                Tab("Saved", systemImage: "archivebox") {
+                Tab(.init("Saved", bundle: .module), systemImage: "archivebox") {
                     SavedView()
                 }
             }

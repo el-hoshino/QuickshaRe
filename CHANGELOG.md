@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- QuickshaRe and its share extension now support Japanese. They use English when no preferred language is supported.
+
 ### Changed
 
 - Redesigned Create, Saved and the share extension. Create accepts multiline text and pasted links. The scan screen shows the QR code alongside its source and lets you add it to Favorites.

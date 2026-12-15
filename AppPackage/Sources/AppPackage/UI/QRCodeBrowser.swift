@@ -18,10 +18,10 @@ struct QRCodeBrowser<Sidebar: View>: View {
                     picture: generateQRCode(for: selection),
                     isInline: horizontalSizeClass == .regular
                 )
-                .navigationTitle("QR code")
+                .navigationTitle(Text("QR code", bundle: .module))
                 .navigationBarTitleDisplayMode(.inline)
             } else {
-                ContentUnavailableView("Select a QR code", systemImage: "qrcode")
+                ContentUnavailableView(.init("Select a QR code", bundle: .module), systemImage: "qrcode")
             }
         }
         .navigationSplitViewStyle(.balanced)
@@ -39,7 +39,7 @@ struct QRCodeList: View {
                 QRCodeRow(payload: QRPayload(entry))
             }
             .swipeActions(edge: .trailing) {
-                Button("Delete", systemImage: "trash", role: .destructive) {
+                Button(.init("Delete", bundle: .module), systemImage: "trash", role: .destructive) {
                     onDelete(entry)
                     if selection == entry {
                         selection = nil
