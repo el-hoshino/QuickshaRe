@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-16
+
 ### Added
 
 - QuickshaRe and its share extension now support Japanese and Simplified Chinese. They use English when no preferred language is supported.
