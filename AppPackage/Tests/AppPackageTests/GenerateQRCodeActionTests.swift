@@ -1,17 +1,19 @@
-import XCTest
+import Testing
 @testable import AppPackage
 
 @MainActor
-final class GenerateQRCodeActionTests: XCTestCase {
-    func testGenerationRecoversAfterAnOversizedPayload() {
+struct GenerateQRCodeActionTests {
+    @Test
+    func `Generation recovers after an oversized payload`() {
         let generateQRCode = GenerateQRCodeAction(generator: QRPictureGenerator())
 
-        XCTAssertNil(generateQRCode(for: String(repeating: "🗾", count: 1_000)))
-        XCTAssertNotNil(generateQRCode(for: "Small enough"))
+        #expect(generateQRCode(for: String(repeating: "🗾", count: 1_000)) == nil)
+        #expect(generateQRCode(for: "Small enough") != nil)
     }
 
     #if DEBUG
-    func testPreviewReceivesTheOriginalText() {
+    @Test
+    func `The preview receives the original text`() {
         var receivedText: String?
         let generateQRCode = GenerateQRCodeAction.preview { text in
             receivedText = text
@@ -19,8 +21,8 @@ final class GenerateQRCodeActionTests: XCTestCase {
         }
 
         let text = "  First line\nSecond line  "
-        XCTAssertNil(generateQRCode(for: text))
-        XCTAssertEqual(receivedText, text)
+        #expect(generateQRCode(for: text) == nil)
+        #expect(receivedText == text)
     }
     #endif
 }

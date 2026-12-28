@@ -1,11 +1,12 @@
 import Foundation
-import XCTest
+import Testing
 @testable import AppPackage
 
 @MainActor
-final class HistoryActionTests: XCTestCase {
+struct HistoryActionTests {
     #if DEBUG
-    func testPreviewActionsUseTheSuppliedHistoryHandlers() {
+    @Test
+    func `Preview actions call the supplied history handlers`() {
         var calls: [String] = []
         let reload = ReloadHistoriesAction.preview { calls.append("reload") }
         let add = AddHistoryAction.preview { calls.append("add \($0)") }
@@ -17,14 +18,15 @@ final class HistoryActionTests: XCTestCase {
         delete(of: "Link")
         clear()
 
-        XCTAssertEqual(calls, ["reload", "add Draft", "delete Link", "clear"])
+        #expect(calls == ["reload", "add Draft", "delete Link", "clear"])
     }
     #endif
 
-    func testHistoryActionsUpdateTheSharedStore() throws {
-        let suite = "HistoryActionTests.\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+    @Test
+    func `History actions update the shared store`() throws {
+        let suiteName = "HistoryActionTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let app = HistoryManager(userDefaults: defaults)
         let share = HistoryManager(userDefaults: defaults)
@@ -38,14 +40,14 @@ final class HistoryActionTests: XCTestCase {
         addDraft("Draft")
         addSharedCode("Link")
         reloadApp()
-        XCTAssertEqual(app.getHistories(), ["Link", "Draft"])
+        #expect(app.getHistories() == ["Link", "Draft"])
 
         delete(of: "Draft")
         reloadShare()
-        XCTAssertEqual(share.getHistories(), ["Link"])
+        #expect(share.getHistories() == ["Link"])
 
         clear()
         reloadApp()
-        XCTAssertTrue(app.getHistories().isEmpty)
+        #expect(app.getHistories().isEmpty)
     }
 }

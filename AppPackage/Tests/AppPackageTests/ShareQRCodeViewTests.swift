@@ -1,15 +1,17 @@
+import Foundation
+import Testing
 import ViewInspector
-import XCTest
 @testable import AppPackage
 
 @MainActor
-final class ShareQRCodeViewTests: XCTestCase {
-    private let japanese: Locale = Locale(identifier: "ja")
-    private let mainlandChinese: Locale = Locale(identifier: "zh-Hans-CN")
+struct ShareQRCodeViewTests {
+    private var japanese: Locale = Locale(identifier: "ja")
+    private var mainlandChinese: Locale = Locale(identifier: "zh-Hans-CN")
 
-    func testScanHeadingUsesTheSharedContentTypeEvenForIdenticalValues() throws {
-        let url = try XCTUnwrap(URL(string: "https://example.com/History?q=%E6%97%A5%E6%9C%AC&lang=en"))
-        let picture = try XCTUnwrap(QRPictureGenerator().qrPicture(for: url.absoluteString))
+    @Test
+    func `Identical values have different scan headings for links and text`() throws {
+        let url = try #require(URL(string: "https://example.com/History?q=%E6%97%A5%E6%9C%AC&lang=en"))
+        let picture = try #require(QRPictureGenerator().qrPicture(for: url.absoluteString))
         let link = ShareQRCodeView.Item(content: .url(url), picture: picture)
         let text = ShareQRCodeView.Item(content: .text(url.absoluteString), picture: picture)
 
@@ -28,9 +30,10 @@ final class ShareQRCodeViewTests: XCTestCase {
         }
     }
 
-    func testSharedTextMatchingALocalizationKeyIsDisplayedVerbatim() throws {
+    @Test
+    func `Shared text matching a localization key appears verbatim`() throws {
         let text = "History"
-        let picture = try XCTUnwrap(QRPictureGenerator().qrPicture(for: text))
+        let picture = try #require(QRPictureGenerator().qrPicture(for: text))
         let item = ShareQRCodeView.Item(content: .text(text), picture: picture)
         let view = try ShareQRCodeView(items: [item], onClose: {}).inspect()
         _ = try view.find(text: "テキスト", locale: japanese)
@@ -39,7 +42,8 @@ final class ShareQRCodeViewTests: XCTestCase {
         _ = try view.find(text: text, locale: mainlandChinese)
     }
 
-    func testLocalizedMessagesDistinguishEmptyInputFromEncodingFailure() throws {
+    @Test
+    func `Localized messages distinguish empty input from encoding failure`() throws {
         let empty = try ShareQRCodeView(items: [], onClose: {}).inspect()
         _ = try empty.find(text: "共有できる項目がありません", locale: japanese)
         _ = try empty.find(text: "リンクまたはテキストを共有すると、QRコードを作成できます。", locale: japanese)

@@ -1,14 +1,15 @@
 import Foundation
 import Observation
 import SwiftUI
-import XCTest
+import Testing
 @testable import AppPackage
 
 extension HistoryManagerTests {
-    func testHistoryActionsDoNothingAfterRemovingTheManager() throws {
-        let suite = "HistoryManagerTests.\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+    @Test
+    func `History actions do nothing after manager removal`() throws {
+        let suiteName = "HistoryManagerTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let manager = HistoryManager(userDefaults: defaults)
         var environment = EnvironmentValues()
@@ -21,40 +22,42 @@ extension HistoryManagerTests {
         environment.deleteAllHistories()
         environment.reloadHistories()
 
-        XCTAssertFalse(environment.isHistoryAvailable)
-        XCTAssertNil(environment.histories)
-        XCTAssertEqual(manager.getHistories(), ["Keep"])
+        #expect(!environment.isHistoryAvailable)
+        #expect(environment.histories == nil)
+        #expect(manager.getHistories() == ["Keep"])
     }
 
-    func testReloadingHistoryNotifiesTheAppOfSharedCodes() throws {
-        let suite = "HistoryManagerTests.\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+    @Test
+    func `Reloading history notifies the app of shared codes`() async throws {
+        let suiteName = "HistoryManagerTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
 
         var app = EnvironmentValues()
         app._historyManager = HistoryManager(userDefaults: defaults)
         var share = EnvironmentValues()
         share._historyManager = HistoryManager(userDefaults: defaults)
 
-        let historyChanged = expectation(description: "Reloading invalidates the app's history")
-        withObservationTracking {
-            XCTAssertEqual(app.histories, [])
-        } onChange: {
-            historyChanged.fulfill()
+        await confirmation("Reloading invalidates the app's history") { changed in
+            withObservationTracking {
+                #expect(app.histories == [])
+            } onChange: {
+                changed()
+            }
+
+            share.addHistory("Shared text")
+            #expect(app.histories == [])
+            app.reloadHistories()
+
+            #expect(app.histories == ["Shared text"])
         }
-
-        share.addHistory("Shared text")
-        XCTAssertEqual(app.histories, [])
-        app.reloadHistories()
-
-        XCTAssertEqual(app.histories, ["Shared text"])
-        XCTAssertEqual(XCTWaiter.wait(for: [historyChanged], timeout: 0), .completed)
     }
 
-    func testShareActionPreservesChangesMadeWhileLoadingAndSwitchingItems() throws {
-        let suite = "HistoryManagerTests.\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+    @Test
+    func `Sharing preserves edits made while loading and switching items`() throws {
+        let suiteName = "HistoryManagerTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let app = HistoryManager(userDefaults: defaults)
         let share = HistoryManager(userDefaults: defaults)
@@ -64,14 +67,14 @@ extension HistoryManagerTests {
 
         app.addHistory("App draft")
         addSharedCode("https://example.com")
-        XCTAssertEqual(share.getHistories(), ["https://example.com", "App draft"])
+        #expect(share.getHistories() == ["https://example.com", "App draft"])
 
         app.deleteHistory("App draft")
-        XCTAssertEqual(app.getHistories(), ["https://example.com"])
+        #expect(app.getHistories() == ["https://example.com"])
 
         addSharedCode("Shared text")
 
         let reopened = HistoryManager(userDefaults: defaults)
-        XCTAssertEqual(reopened.getHistories(), ["Shared text", "https://example.com"])
+        #expect(reopened.getHistories() == ["Shared text", "https://example.com"])
     }
 }

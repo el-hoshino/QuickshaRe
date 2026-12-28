@@ -1,11 +1,12 @@
 import Foundation
-import XCTest
+import Testing
 @testable import AppPackage
 
 @MainActor
-final class FavoriteActionTests: XCTestCase {
+struct FavoriteActionTests {
     #if DEBUG
-    func testPreviewActionsUseTheSuppliedFavoriteHandlers() {
+    @Test
+    func `Preview actions call the supplied favorite handlers`() {
         var calls: [String] = []
         let reload = ReloadFavoritesAction.preview { calls.append("reload") }
         let add = AddFavoriteAction.preview { calls.append("add \($0)") }
@@ -15,14 +16,15 @@ final class FavoriteActionTests: XCTestCase {
         add("Link")
         delete(of: "Draft")
 
-        XCTAssertEqual(calls, ["reload", "add Link", "delete Draft"])
+        #expect(calls == ["reload", "add Link", "delete Draft"])
     }
     #endif
 
-    func testFavoriteActionsUseTheirManager() throws {
-        let suite = "FavoriteActionTests.\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+    @Test
+    func `Favorite actions use their manager`() throws {
+        let suiteName = "FavoriteActionTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let manager = FavoriteManager(userDefaults: defaults, favoritesKey: "favorites")
         let add = AddFavoriteAction(favoriteManager: manager)
@@ -30,13 +32,13 @@ final class FavoriteActionTests: XCTestCase {
         let remove = DeleteFavoriteAction(favoriteManager: manager)
 
         add("Link")
-        XCTAssertEqual(defaults.stringArray(forKey: "favorites"), ["Link"])
+        #expect(defaults.stringArray(forKey: "favorites") == ["Link"])
 
         defaults.set(["Draft", "Link"], forKey: "favorites")
         reload()
-        XCTAssertEqual(manager.getFavorites(), ["Draft", "Link"])
+        #expect(manager.getFavorites() == ["Draft", "Link"])
 
         remove(of: "Link")
-        XCTAssertEqual(manager.getFavorites(), ["Draft"])
+        #expect(manager.getFavorites() == ["Draft"])
     }
 }
