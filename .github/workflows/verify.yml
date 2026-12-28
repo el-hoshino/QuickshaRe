@@ -22,5 +22,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Test on iOS Simulator and archive without signing
-        run: ./scripts/verify.sh
+      - name: Run package tests and archive without signing
+        run: ./scripts/verify.sh ci

@@ -5,10 +5,18 @@ QuickshaRe is an application that instantly generates and displays a QR code ima
 
 [Verification](.github/workflows/verify.yml) runs on the QuickshaRe runner
 labelled `maria.local` for same-repository pull requests, pushes to `main`
-and manual runs. Run `./scripts/verify.sh` to reproduce it locally. It runs
-AppPackageTests and QuickshaRe on a temporary iPhone simulator, then creates
-an unsigned iOS archive. Set `IPHONE_MODEL` to use a different installed
-device type. The simulator and build products are removed on exit.
+and manual runs. It runs AppPackageTests and creates an unsigned iOS
+archive. Reproduce it with `./scripts/verify.sh ci`.
+
+[UI tests](.github/workflows/ui-tests.yml) run separately on the same Mac
+on Mondays at 09:00 JST and on manual dispatch. Failures on `main` open
+a GitHub issue or add a run link to the existing open issue. Close it
+after verifying the fix. Only the reporting job has issue write access.
+
+Run `./scripts/verify.sh ui` for UI tests or `./scripts/verify.sh` for
+the full release checks. Tests use a temporary iPhone simulator. Set
+`IPHONE_MODEL` to use a different installed device type. The simulator
+and build products are removed on exit.
 
 Keep GitHub Actions approval enabled for **all external contributors**.
 Inspect workflow changes before approving fork runs. Fork PRs run only the
