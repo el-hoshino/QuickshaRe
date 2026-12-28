@@ -1,14 +1,15 @@
 import Foundation
 import Observation
 import SwiftUI
-import XCTest
+import Testing
 @testable import AppPackage
 
 extension FavoriteManagerTests {
-    func testFavoriteActionsDoNothingAfterRemovingTheManager() throws {
-        let suite = "FavoriteManagerTests.\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+    @Test
+    func `Favorite actions do nothing after manager removal`() throws {
+        let suiteName = "FavoriteManagerTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let manager = FavoriteManager(userDefaults: defaults, favoritesKey: "favorites")
         var environment = EnvironmentValues()
@@ -20,34 +21,36 @@ extension FavoriteManagerTests {
         environment.deleteFavorite(of: "Keep")
         environment.reloadFavorites()
 
-        XCTAssertFalse(environment.isFavoritesAvailable)
-        XCTAssertNil(environment.favorites)
-        XCTAssertEqual(manager.getFavorites(), ["Keep"])
+        #expect(!environment.isFavoritesAvailable)
+        #expect(environment.favorites == nil)
+        #expect(manager.getFavorites() == ["Keep"])
     }
 
-    func testReloadDoesNotWriteBackARemovedKey() throws {
+    @Test
+    func `Reloading leaves a removed key absent`() throws {
         let suiteName = "FavoriteManagerTests.\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let key = "favorites"
         let manager = FavoriteManager(userDefaults: defaults, favoritesKey: key)
         manager.addFavorite("お気に入り")
         var environment = EnvironmentValues()
-        XCTAssertFalse(environment.isFavoritesAvailable)
+        #expect(!environment.isFavoritesAvailable)
         environment._favoriteManager = manager
-        XCTAssertTrue(environment.isFavoritesAvailable)
+        #expect(environment.isFavoritesAvailable)
 
         defaults.removeObject(forKey: key)
         environment.reloadFavorites()
 
-        XCTAssertTrue(manager.getFavorites().isEmpty)
-        XCTAssertNil(defaults.object(forKey: key))
+        #expect(manager.getFavorites().isEmpty)
+        #expect(defaults.object(forKey: key) == nil)
     }
 
-    func testFavoriteActionsInvalidateOtherWindowWithoutReloading() throws {
+    @Test
+    func `Favorite changes invalidate the other window without reloading`() async throws {
         let suiteName = "FavoriteManagerTests.\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let manager = FavoriteManager(userDefaults: defaults, favoritesKey: "favorites")
@@ -57,24 +60,24 @@ extension FavoriteManagerTests {
         secondWindow._favoriteManager = manager
         let favorite = "https://example.com"
 
-        let secondWindowChanged = expectation(description: "Adding a favorite invalidates the other window")
-        withObservationTracking {
-            XCTAssertEqual(secondWindow.favorites, [])
-        } onChange: {
-            secondWindowChanged.fulfill()
+        await confirmation("Adding a favorite invalidates the other window") { changed in
+            withObservationTracking {
+                #expect(secondWindow.favorites == [])
+            } onChange: {
+                changed()
+            }
+            firstWindow.addFavorite(favorite)
+            #expect(secondWindow.favorites == [favorite])
         }
-        firstWindow.addFavorite(favorite)
-        XCTAssertEqual(secondWindow.favorites, [favorite])
-        XCTAssertEqual(XCTWaiter.wait(for: [secondWindowChanged], timeout: 0), .completed)
 
-        let firstWindowChanged = expectation(description: "Removing a favorite invalidates the first window")
-        withObservationTracking {
-            XCTAssertEqual(firstWindow.favorites, [favorite])
-        } onChange: {
-            firstWindowChanged.fulfill()
+        await confirmation("Removing a favorite invalidates the first window") { changed in
+            withObservationTracking {
+                #expect(firstWindow.favorites == [favorite])
+            } onChange: {
+                changed()
+            }
+            secondWindow.deleteFavorite(of: favorite)
+            #expect(firstWindow.favorites == [])
         }
-        secondWindow.deleteFavorite(of: favorite)
-        XCTAssertEqual(firstWindow.favorites, [])
-        XCTAssertEqual(XCTWaiter.wait(for: [firstWindowChanged], timeout: 0), .completed)
     }
 }

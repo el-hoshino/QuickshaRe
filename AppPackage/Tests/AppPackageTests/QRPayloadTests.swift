@@ -1,35 +1,39 @@
-import XCTest
+import Testing
 @testable import AppPackage
 
 @MainActor
-final class QRPayloadTests: XCTestCase {
-    func testSavedURLUsesPathOrHostForTitle() {
+struct QRPayloadTests {
+    @Test
+    func `A saved URL uses its last path component or host as its title`() {
         let page = QRPayload("https://example.com/events/meet")
-        XCTAssertEqual(page.rowTitle, "meet")
-        XCTAssertEqual(page.rowSubtitle, "example.com/events/meet")
+        #expect(page.rowTitle == "meet")
+        #expect(page.rowSubtitle == "example.com/events/meet")
 
         let home = QRPayload("https://example.com/")
-        XCTAssertEqual(home.rowTitle, "example.com")
+        #expect(home.rowTitle == "example.com")
     }
 
-    func testEditingACopyRecomputesTheInferredKindAndLabels() {
+    @Test
+    func `Editing a copy recomputes its kind and labels`() {
         let original = QRPayload("https://example.com")
         var copy = original
         copy.text = "Meet at the station\nEast entrance"
 
-        XCTAssertEqual(original.kind, .url)
-        XCTAssertEqual(copy.kind, .text)
-        XCTAssertEqual(copy.rowTitle, "Meet at the station")
-        XCTAssertEqual(copy.rowSubtitle, "East entrance")
+        #expect(original.kind == .url)
+        #expect(copy.kind == .text)
+        #expect(copy.rowTitle == "Meet at the station")
+        #expect(copy.rowSubtitle == "East entrance")
     }
 
-    func testTextRepresentationKeepsItsKindEvenWhenItLooksLikeAURL() {
+    @Test
+    func `Explicit text stays text even when it looks like a URL`() {
         let text = QRPayload("https://example.com", kind: .text)
-        XCTAssertEqual(text.kind, .text)
-        XCTAssertEqual(text.rowTitle, text.text)
+        #expect(text.kind == .text)
+        #expect(text.rowTitle == text.text)
     }
 
-    func testWebURLRequiresAHost() {
-        XCTAssertEqual(QRPayload("https:missing-host").kind, .text)
+    @Test
+    func `A web URL requires a host`() {
+        #expect(QRPayload("https:missing-host").kind == .text)
     }
 }

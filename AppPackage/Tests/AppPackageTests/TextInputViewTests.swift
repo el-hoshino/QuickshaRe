@@ -6,19 +6,21 @@
 //  Copyright © 2020 Crazism. All rights reserved.
 //
 
-import XCTest
+import Foundation
+import Testing
 import ViewInspector
 @testable import AppPackage
 
 @MainActor
-class TextInputViewTests: XCTestCase {
-    func testTextInputViewStartsWithEmptyMultilineEditor() throws {
+struct TextInputViewTests {
+    @Test
+    func `Text input starts with an empty multiline editor`() throws {
         let view = try TextInputView().inspect()
         let input = try view.find(ViewType.TextEditor.self)
-        XCTAssertEqual(try input.input(), "")
+        #expect(try input.input() == "")
 
         let generate = try view.find(button: "Generate QR code")
-        XCTAssertTrue(generate.isDisabled())
+        #expect(generate.isDisabled())
         _ = try view.find(text: "Share a link or text with a scan.")
 
         let japanese = Locale(identifier: "ja")

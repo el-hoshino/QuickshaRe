@@ -1,9 +1,10 @@
 import SwiftUI
-import XCTest
+import Testing
 @testable import AppPackage
 
 extension QRPictureGeneratorTests {
-    func testOnlyTheExistingActionKeepsItsGeneratorAfterRemoval() {
+    @Test
+    func `Only the existing action retains the removed generator`() {
         var environment = EnvironmentValues()
         environment.qrCodeGenerator = QRPictureGenerator()
         let isGeneratorAlive = { [weak generator = environment.qrCodeGenerator] in generator != nil }
@@ -11,8 +12,8 @@ extension QRPictureGeneratorTests {
 
         environment.qrCodeGenerator = nil
 
-        XCTAssertNil(environment.generateQRCode(for: "Draft"))
-        XCTAssertTrue(isGeneratorAlive())
-        XCTAssertNotNil(generateQRCode(for: "Draft"))
+        #expect(environment.generateQRCode(for: "Draft") == nil)
+        #expect(isGeneratorAlive())
+        #expect(generateQRCode(for: "Draft") != nil)
     }
 }

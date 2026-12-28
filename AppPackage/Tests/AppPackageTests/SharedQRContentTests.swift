@@ -1,10 +1,12 @@
-import XCTest
+import Foundation
+import Testing
 import UniformTypeIdentifiers
 import AppPackage
 
 @MainActor
-final class SharedQRContentTests: XCTestCase {
-    func testLoadsURLAndExplicitUTF8PlainText() async throws {
+struct SharedQRContentTests {
+    @Test
+    func `URLs precede deduplicated UTF-8 plain text`() async throws {
         let text = "Meet at the east entrance. 入口で待ち合わせ"
         let textProvider = NSItemProvider()
         textProvider.registerDataRepresentation(for: .utf8PlainText, visibility: .all) { complete in
@@ -12,15 +14,16 @@ final class SharedQRContentTests: XCTestCase {
             return nil
         }
 
-        let url = try XCTUnwrap(URL(string: "https://example.com"))
+        let url = try #require(URL(string: "https://example.com"))
         let urlProvider = NSItemProvider(object: url as NSURL)
         let providers = [textProvider, urlProvider, textProvider]
         let contents = await SharedQRContent.read(from: providers)
-        XCTAssertEqual(contents, [.url(url), .text(text)])
+        #expect(contents == [.url(url), .text(text)])
     }
 
-    func testReadsBothRepresentationsFromOneProvider() async throws {
-        let url = try XCTUnwrap(URL(string: "https://example.com/path?query=1"))
+    @Test
+    func `One provider can supply both a URL and text`() async throws {
+        let url = try #require(URL(string: "https://example.com/path?query=1"))
         let text = "入口で待ち合わせ"
         let provider = NSItemProvider(object: text as NSString)
         provider.registerDataRepresentation(for: .url, visibility: .all) { complete in
@@ -29,18 +32,20 @@ final class SharedQRContentTests: XCTestCase {
         }
 
         let contents = await SharedQRContent.read(from: [provider])
-        XCTAssertEqual(contents, [.url(url), .text(text)])
+        #expect(contents == [.url(url), .text(text)])
     }
 
-    func testReadsArchivedStringAsURL() async throws {
-        let url = try XCTUnwrap(URL(string: "https://example.com/meet?gate=east"))
+    @Test
+    func `An archived string can supply a URL`() async throws {
+        let url = try #require(URL(string: "https://example.com/meet?gate=east"))
         let provider = try archivedProvider(for: url.absoluteString as NSString, type: .url)
 
         let contents = await SharedQRContent.read(from: [provider])
-        XCTAssertEqual(contents, [.url(url)])
+        #expect(contents == [.url(url)])
     }
 
-    func testReadsOnlyStringsFromArchivedUTF16Representations() async throws {
+    @Test
+    func `Only strings load from archived UTF-16 representations`() async throws {
         let text = "入口で待ち合わせ"
         let file = URL(fileURLWithPath: "/tmp/private.txt")
         let providers = try [
@@ -49,7 +54,7 @@ final class SharedQRContentTests: XCTestCase {
         ]
 
         let contents = await SharedQRContent.read(from: providers)
-        XCTAssertEqual(contents, [.text(text)])
+        #expect(contents == [.text(text)])
     }
 
     private func archivedProvider(for object: any NSSecureCoding, type: UTType) throws -> NSItemProvider {
@@ -62,21 +67,23 @@ final class SharedQRContentTests: XCTestCase {
         return provider
     }
 
-    func testIgnoresFileURLAndKeepsTextFromNextProvider() async {
+    @Test
+    func `A file URL is ignored and the next provider supplies text`() async {
         let file = NSItemProvider(object: URL(fileURLWithPath: "/tmp/private.txt") as NSURL)
         let text = NSItemProvider(object: "Share this instead" as NSString)
 
         let contents = await SharedQRContent.read(from: [file, text])
-        XCTAssertEqual(contents, [.text("Share this instead")])
+        #expect(contents == [.text("Share this instead")])
     }
 
-    func testLoadsUTF16ExternalPlainTextWithoutBOM() async {
+    @Test
+    func `External UTF-16 text loads without a byte order mark`() async {
         let provider = NSItemProvider()
         provider.registerDataRepresentation(for: .utf16ExternalPlainText, visibility: .all) { complete in
             complete(Data([0x53, 0x17]), nil)
             return nil
         }
         let contents = await SharedQRContent.read(from: [provider])
-        XCTAssertEqual(contents, [.text("北")])
+        #expect(contents == [.text("北")])
     }
 }
