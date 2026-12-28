@@ -3,14 +3,20 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
+permissions:
+  contents: read
+
 jobs:
   github-flow-check:
-    runs-on: ubuntu-latest
+    # Keep fork code off the local Mac.
+    runs-on: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'maria.local' || 'ubuntu-latest' }}
+    timeout-minutes: 5
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Verify git flow
         run: bash .github/workflows/check-github-flow.sh "$GITHUB_HEAD_REF" "$GITHUB_BASE_REF"
       - name: Check release candidate
