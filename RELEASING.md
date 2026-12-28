@@ -59,7 +59,8 @@ also runs the PR check on `feature/bump-version-*` within `github-flow-check`.
    inherit that setting. Leave the build number alone. Move shipped notes
    under `## [X.Y.Z] - YYYY-MM-DD` using the version and release date.
    Keep `## [Unreleased]` above it. Call out any new system requirements.
-3. Run the AppPackageTests and QuickshaRe schemes in QuickshaRe.xcworkspace.
+3. Run `./scripts/verify.sh` for both schemes in QuickshaRe.xcworkspace
+   and the unsigned Release archive.
    Verify QR creation, Saved and sharing from Safari. The [shared scheme](QuickshaRe.xcodeproj/xcshareddata/xcschemes/QuickshaRe.xcscheme)
    skips `testQRCodeGenerationFromSafari()`. Report anything untested.
 
@@ -90,9 +91,9 @@ also runs the PR check on `feature/bump-version-*` within `github-flow-check`.
    failed lookup stops it. Review any new commit before restarting. Never
    substitute a different PR or assume a closed PR was merged.
 3. After GitHub confirms the merge, the watcher fetches `main` and tags,
-   runs the tag check and prints the verified `merge_sha`. Confirm GitHub Flow
-   and the **Test & Review** iOS tests and archive passed for the reviewed
-   head. Check Xcode Cloud's [start conditions](https://developer.apple.com/documentation/xcode/configuring-start-conditions)
+   runs the tag check and prints the verified `merge_sha`. Confirm the
+   **github-flow-check** and **verify-ios** GitHub Actions jobs passed for
+   the reviewed PR. Check Xcode Cloud's [start conditions](https://developer.apple.com/documentation/xcode/configuring-start-conditions)
    and distribution settings for **Release**. Use the verified SHA even if
    `main` advances.
 4. Create `v$version` at that SHA and push only that tag. Verify the remote

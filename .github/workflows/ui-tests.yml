@@ -1,0 +1,45 @@
+name: Weekly UI tests
+
+on:
+  schedule:
+    - cron: '0 0 * * 1' # Monday 09:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: quickshare-ui-tests
+
+jobs:
+  ui-tests:
+    runs-on: [self-hosted, macOS, ARM64, maria.local]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: ./scripts/verify.sh ui
+
+  report-failure:
+    needs: ui-tests
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the UI test issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="QuickshaRe UI tests failed on main"
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+          body="UI verification failed for $GITHUB_SHA. [View the run and logs]($run)."
+          issue=$(gh issue list --state open --limit 1000 --json number,title |
+            jq -r --arg title "$title" 'map(select(.title == $title)) | first | .number // empty')
+          if [[ -n "$issue" ]]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
